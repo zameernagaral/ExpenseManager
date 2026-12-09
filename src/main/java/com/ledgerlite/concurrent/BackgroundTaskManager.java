@@ -1,0 +1,103 @@
+package com.ledgerlite.concurrent;
+
+import com.ledgerlite.io.CsvStreamHandler;
+import com.ledgerlite.model.Transaction;
+import com.ledgerlite.repository.DatabaseConnectionManager;
+import com.ledgerlite.service.BudgetService;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Coordinates background worker threads (BudgetMonitorThread, CSV I/O threads, DatabaseBackupWorker).
+ * Exposes Thread handles so callers and tests can inspect isAlive() and call join().
+ * Owned by Member 2 (JDBC, Generics, Collections, I/O & Threads).
+ */
+public final class BackgroundTaskManager {
+
+    private final BudgetMonitorThread budgetMonitorThread;
+    private final CsvStreamHandler csvStreamHandler;
+    private final DatabaseConnectionManager connectionManager;
+    private final Path backupDir;
+
+    public BackgroundTaskManager(
+            BudgetService budgetService,
+            CsvStreamHandler csvStreamHandler,
+            DatabaseConnectionManager connectionManager,
+            Path backupDir
+    ) {
+        this.budgetMonitorThread = new BudgetMonitorThread(budgetService);
+        this.csvStreamHandler = csvStreamHandler;
+        this.connectionManager = connectionManager;
+        this.backupDir = backupDir;
+    }
+
+    public synchronized void start() {
+        if (!budgetMonitorThread.isAlive()) {
+            budgetMonitorThread.start();
+        }
+    }
+
+    public BudgetMonitorThread getBudgetMonitorThread() {
+        return budgetMonitorThread;
+    }
+
+    public Thread exportCsvAsync(
+            Path targetFile,
+            List<Transaction> transactions,
+            Consumer<Integer> onSuccess,
+            Consumer<Throwable> onFailure
+    ) {
+        Thread worker = new Thread(() -> {
+            try {
+                int count = csvStreamHandler.exportTransactions(targetFile, transactions);
+                if (onSuccess != null) {
+                    onSuccess.accept(count);
+                }
+            } catch (Throwable t) {
+                if (onFailure != null) {
+                    onFailure.accept(t);
+                }
+            }
+        }, "ledgerlite-csv-export");
+        worker.setDaemon(true);
+        worker.start();
+        return worker;
+    }
+
+    public Thread importCsvAsync(
+            Path sourceFile,
+            long userId,
+            Consumer<List<Transaction>> onSuccess,
+            Consumer<Throwable> onFailure
+    ) {
+        Thread worker = new Thread(() -> {
+            try {
+                List<Transaction> imported = csvStreamHandler.importTransactions(sourceFile, userId);
+                if (onSuccess != null) {
+                    onSuccess.accept(imported);
+                }
+            } catch (Throwable t) {
+                if (onFailure != null) {
+                    onFailure.accept(t);
+                }
+            }
+        }, "ledgerlite-csv-import");
+        worker.setDaemon(true);
+        worker.start();
+        return worker;
+    }
+
+    public Thread backupDatabaseAsync(Consumer<Path> onSuccess, Consumer<Throwable> onFailure) {
+        DatabaseBackupWorker runnable = new DatabaseBackupWorker(connectionManager, backupDir, onSuccess, onFailure);
+        Thread worker = new Thread(runnable, "ledgerlite-db-backup");
+        worker.setDaemon(true);
+        worker.start();
+        return worker;
+    }
+
+    public void shutdown() {
+        budgetMonitorThread.shutdown();
+    }
+}

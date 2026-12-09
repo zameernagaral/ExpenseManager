@@ -1,6 +1,8 @@
 package com.ledgerlite;
 
 import com.ledgerlite.config.AppConfig;
+import com.ledgerlite.config.ServiceRegistry;
+import com.ledgerlite.exception.DatabaseOperationException;
 import com.ledgerlite.ui.AppShell;
 import com.ledgerlite.ui.DevKitView;
 import com.ledgerlite.ui.FontRegistry;
@@ -28,10 +30,23 @@ public class MainApp extends Application {
     private static final double MIN_WIDTH = 960;
     private static final double MIN_HEIGHT = 640;
 
+    private ServiceRegistry services;
+
     @Override
     public void start(Stage stage) {
         AppConfig config = AppConfig.loadAndValidate();
         config.configureLogging();
+        try {
+            this.services = ServiceRegistry.bootstrap(config);
+            List<String> bootArgs = getParameters() != null ? getParameters().getRaw() : List.of();
+            if (bootArgs.contains("--reset")) {
+                services.getDatabaseInitializer().resetAndReseedDemo(null);
+            } else if (bootArgs.contains("--seed")) {
+                services.getDatabaseInitializer().seedIfEmpty();
+            }
+        } catch (DatabaseOperationException e) {
+            throw new IllegalStateException("Failed to initialize SQLite database at " + config.getDbPath(), e);
+        }
         FontRegistry.loadAll();
 
         AppShell shell = new AppShell();
@@ -94,6 +109,13 @@ public class MainApp extends Application {
         }
         box.getChildren().add(card);
         return box;
+    }
+
+    @Override
+    public void stop() {
+        if (services != null) {
+            services.shutdown();
+        }
     }
 
     public static void main(String[] args) {
