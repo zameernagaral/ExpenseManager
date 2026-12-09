@@ -1,0 +1,525 @@
+/* ==========================================================================
+   LedgerLite — Direction A: Departure Board (Swiss Monochrome JavaFX 21)
+   Single stylesheet covering Login, Student Dashboard, Admin Console, DevKit.
+   Tokens are looked-up colors on .root so DB app_settings can override them.
+   ========================================================================== */
+
+.root {
+    /* Core 2-color discipline + 1 accent (<=5% of screen) */
+    -ground: #FFFFFF;
+    -ground-2: #F7F7F7;
+    -ink: #111111;
+    -ink-60: #5C5C5C;
+    -ink-12: #E5E5E5;
+    -accent: #1D4ED8;
+    -accent-hover: #1E40AF;
+
+    /* Status colors (budget threshold / error only, never decorative) */
+    -status-warn: #B45309;
+    -status-warn-fill: #D97706;
+    -status-over: #DC2626;
+
+    /* Font families (loaded via FontRegistry from /fonts/) */
+    -font-display: "Archivo SemiCondensed", "Archivo", sans-serif;
+    -font-body: "IBM Plex Sans", sans-serif;
+    -font-mono: "IBM Plex Mono", monospace;
+
+    -fx-background-color: -ground;
+    -fx-font-family: -font-body;
+    -fx-font-size: 14px;
+    -fx-text-fill: -ink;
+}
+
+/* --------------------------------------------------------------------------
+   Typography Scale
+   -------------------------------------------------------------------------- */
+.type-h1 {
+    -fx-font-family: -font-display;
+    -fx-font-size: 40px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -ink;
+}
+
+.type-h2 {
+    -fx-font-family: -font-display;
+    -fx-font-size: 28px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -ink;
+}
+
+.type-h3 {
+    -fx-font-family: -font-body;
+    -fx-font-size: 20px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -ink;
+}
+
+.type-lead {
+    -fx-font-family: -font-body;
+    -fx-font-size: 16px;
+    -fx-text-fill: -ink-60;
+}
+
+.type-body {
+    -fx-font-family: -font-body;
+    -fx-font-size: 14px;
+    -fx-text-fill: -ink;
+}
+
+.type-small {
+    -fx-font-family: -font-body;
+    -fx-font-size: 13px;
+    -fx-text-fill: -ink-60;
+}
+
+.type-caption {
+    -fx-font-family: -font-body;
+    -fx-font-size: 11px;
+    -fx-text-fill: -ink-60;
+}
+
+.type-mono {
+    -fx-font-family: -font-mono;
+    -fx-font-size: 14px;
+    -fx-text-fill: -ink;
+}
+
+.type-runway {
+    -fx-font-family: -font-display;
+    -fx-font-size: 72px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -ink;
+}
+
+/* --------------------------------------------------------------------------
+   ONE Unified AppShell (56px TopBar + 1120px Container + 32px Footer)
+   -------------------------------------------------------------------------- */
+.app-shell {
+    -fx-background-color: -ground;
+}
+
+.top-bar {
+    -fx-background-color: -ground;
+    -fx-border-color: transparent transparent -ink-12 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 24 0 24;
+    -fx-min-height: 56;
+    -fx-pref-height: 56;
+    -fx-max-height: 56;
+    -fx-alignment: center-left;
+}
+
+.wordmark {
+    -fx-font-family: -font-display;
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -ink;
+}
+
+.nav-tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-text-fill: -ink-60;
+    -fx-font-family: -font-body;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-padding: 16 4 15 4;
+    -fx-cursor: hand;
+}
+
+.nav-tab:hover {
+    -fx-text-fill: -ink;
+}
+
+.nav-tab-active {
+    -fx-text-fill: -ink;
+    -fx-font-weight: 600;
+    -fx-border-color: transparent transparent -accent transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.nav-tab:focused {
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+    -fx-border-insets: 2;
+}
+
+.narrow-nav-drawer {
+    -fx-background-color: -ground-2;
+    -fx-border-color: transparent transparent -ink-12 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 8 24 8 24;
+}
+
+.user-pill {
+    -fx-background-color: -ground;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 10 5 10;
+    -fx-font-size: 13px;
+    -fx-text-fill: -ink;
+}
+
+.doherty-progress {
+    -fx-min-height: 2;
+    -fx-pref-height: 2;
+    -fx-max-height: 2;
+    -fx-background-color: transparent;
+}
+
+.doherty-progress .track {
+    -fx-background-color: transparent;
+}
+
+.doherty-progress .bar {
+    -fx-background-color: -accent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+}
+
+.app-scroll {
+    -fx-background-color: -ground;
+    -fx-background: -ground;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+
+.app-scroll > .viewport {
+    -fx-background-color: -ground;
+}
+
+.page-container {
+    -fx-max-width: 1120;
+    -fx-padding: 32 24 48 24;
+    -fx-background-color: -ground;
+}
+
+.app-footer {
+    -fx-background-color: -ground;
+    -fx-border-color: -ink-12 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+    -fx-max-height: 32;
+    -fx-padding: 0 24 0 24;
+    -fx-alignment: center-left;
+}
+
+.footer-link {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -ink-60;
+    -fx-font-size: 11px;
+    -fx-padding: 2 6 2 6;
+    -fx-cursor: hand;
+}
+
+.footer-link:hover {
+    -fx-text-fill: -ink;
+    -fx-underline: true;
+}
+
+.footer-link:focused {
+    -fx-border-color: -accent;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+}
+
+/* --------------------------------------------------------------------------
+   Two-Layer UI Kit: Signature Components
+   -------------------------------------------------------------------------- */
+.sig-btn {
+    -fx-font-family: -font-body;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-min-height: 36;
+    -fx-padding: 0 16 0 16;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.sig-btn:focused {
+    -fx-effect: none;
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+    -fx-border-insets: -3;
+    -fx-border-radius: 8;
+}
+
+.sig-btn-primary {
+    -fx-background-color: -accent;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+}
+
+.sig-btn-primary:hover {
+    -fx-background-color: -accent-hover;
+}
+
+.sig-btn-outline {
+    -fx-background-color: -ground;
+    -fx-text-fill: -ink;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+}
+
+.sig-btn-outline:hover {
+    -fx-background-color: -ground-2;
+    -fx-border-color: -ink-60;
+}
+
+.sig-btn-text {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ink-60;
+    -fx-border-color: transparent;
+    -fx-padding: 0 10 0 10;
+}
+
+.sig-btn-text:hover {
+    -fx-text-fill: -ink;
+    -fx-background-color: -ground-2;
+}
+
+.sig-btn-danger {
+    -fx-background-color: -ground;
+    -fx-text-fill: -status-over;
+    -fx-border-color: -status-over;
+    -fx-border-width: 1;
+}
+
+.sig-btn-danger:hover {
+    -fx-background-color: #FEF2F2;
+}
+
+/* Signature Card (flat hairline, concentric radius 8, zero shadow) */
+.sig-card {
+    -fx-background-color: -ground;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 24;
+}
+
+/* Floating dialog / toast surface (the ONLY layer allowed a soft shadow) */
+.floating-surface {
+    -fx-background-color: -ground;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.10), 24, 0, 0, 8);
+}
+
+/* Signature Input (radius 6, inline validation label underneath) */
+.sig-input-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -ink;
+}
+
+.sig-input-field {
+    -fx-background-color: -ground-2;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 12 8 12;
+    -fx-min-height: 36;
+    -fx-font-family: -font-body;
+    -fx-font-size: 14px;
+    -fx-text-fill: -ink;
+    -fx-prompt-text-fill: -ink-60;
+}
+
+.sig-input-field:focused {
+    -fx-background-color: -ground;
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+    -fx-padding: 7 11 7 11;
+}
+
+.sig-input-field-error {
+    -fx-border-color: -status-over;
+    -fx-border-width: 1.5;
+}
+
+.sig-input-error {
+    -fx-font-size: 12px;
+    -fx-text-fill: -status-over;
+}
+
+/* Signature Sub-Nav Tabs (40px underline strip) */
+.sig-subtabs {
+    -fx-border-color: transparent transparent -ink-12 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-min-height: 40;
+    -fx-alignment: center-left;
+}
+
+.sig-subtab {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-text-fill: -ink-60;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-padding: 10 4 9 4;
+    -fx-cursor: hand;
+}
+
+.sig-subtab:hover {
+    -fx-text-fill: -ink;
+}
+
+.sig-subtab-active {
+    -fx-text-fill: -ink;
+    -fx-font-weight: 600;
+    -fx-border-color: transparent transparent -accent transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.sig-subtab:focused {
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+}
+
+/* Empty State & Skeleton */
+.sig-empty-state {
+    -fx-background-color: -ground-2;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 32;
+    -fx-alignment: center;
+}
+
+.sig-skeleton {
+    -fx-background-color: -ground-2;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+
+/* --------------------------------------------------------------------------
+   Tables (40px rows, no vertical rules, hairline between rows)
+   -------------------------------------------------------------------------- */
+.table-view {
+    -fx-background-color: -ground;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -ground-2;
+    -fx-border-color: transparent transparent -ink-12 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 38px;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -ink-60;
+    -fx-alignment: center-left;
+}
+
+.table-row-cell {
+    -fx-cell-size: 40px;
+    -fx-background-color: -ground;
+    -fx-border-color: transparent transparent -ink-12 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -ground-2;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -ground-2;
+    -fx-text-fill: -ink;
+}
+
+.table-cell {
+    -fx-border-color: transparent;
+    -fx-text-fill: -ink;
+    -fx-alignment: center-left;
+}
+
+/* --------------------------------------------------------------------------
+   Charts (Override default JavaFX rainbow palette -> monochrome ink tints)
+   -------------------------------------------------------------------------- */
+.default-color0.chart-pie,
+.default-color0.chart-bar,
+.default-color0.chart-series-line {
+    -fx-pie-color: -ink;
+    -fx-bar-fill: -ink;
+    -fx-stroke: -ink;
+}
+
+.default-color1.chart-pie,
+.default-color1.chart-bar,
+.default-color1.chart-series-line {
+    -fx-pie-color: -accent;
+    -fx-bar-fill: -accent;
+    -fx-stroke: -accent;
+}
+
+.default-color2.chart-pie,
+.default-color2.chart-bar,
+.default-color2.chart-series-line {
+    -fx-pie-color: -ink-60;
+    -fx-bar-fill: -ink-60;
+    -fx-stroke: -ink-60;
+}
+
+.default-color3.chart-pie,
+.default-color3.chart-bar,
+.default-color3.chart-series-line {
+    -fx-pie-color: #8C8C8C;
+    -fx-bar-fill: #8C8C8C;
+    -fx-stroke: #8C8C8C;
+}
+
+.default-color4.chart-pie,
+.default-color4.chart-bar,
+.default-color4.chart-series-line {
+    -fx-pie-color: #B8B8B8;
+    -fx-bar-fill: #B8B8B8;
+    -fx-stroke: #B8B8B8;
+}
+
+.default-color5.chart-pie,
+.default-color5.chart-bar,
+.default-color5.chart-series-line {
+    -fx-pie-color: -ink-12;
+    -fx-bar-fill: -ink-12;
+    -fx-stroke: -ink-12;
+}
+
+/* Status Chips */
+.status-warn-text {
+    -fx-text-fill: -status-warn;
+    -fx-font-weight: 600;
+}
+
+.status-over-text {
+    -fx-text-fill: -status-over;
+    -fx-font-weight: 600;
+}

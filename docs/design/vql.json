@@ -18,7 +18,7 @@
   "a11yChecks": ["contrast-aa", "focus-ring-visible", "keyboard-tab-order", "no-role-bleed"],
   "shell": { "topBarHeight": 56, "containerMaxWidth": 1120, "borderBottom": "1px solid #E5E5E5" },
   "routes": [
-    { "path": "/dev/kit", "view": "DevKitView", "devOnly": true },
+    { "path": "/dev/kit", "view": "DevKitView", "devOnly": true, "ready": true },
     { "path": "/", "view": "LoginView", "ready": false },
     { "path": "/student/overview", "view": "StudentDashboardView", "role": "STUDENT", "ready": false },
     { "path": "/admin/users", "view": "AdminConsoleView", "role": "ADMIN", "ready": false }

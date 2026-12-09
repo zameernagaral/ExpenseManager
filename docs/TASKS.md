@@ -2,7 +2,7 @@
 
 - [x] **Step 1 — `/plan`**: Define PRD, Architecture (Mermaid + SQLite schema + 3-member split), User Flows, DB-seeded Content, and Tasks.
 - [x] **Step 2 — `/design`**: Define Swiss monochrome JavaFX visual system (`docs/DESIGN.md`), color/spacing/typography tokens, Monthly Runway Strip spec, and UI verification checklist (`vql.json`).
-- [ ] **Step 3 — `/scaffold`**: Create Maven `pom.xml` (Java 21 + JavaFX 21 + sqlite-jdbc + JUnit 5), 3-member package layout, `AppConfig`, `AppShell` (unified 56px top navbar), `SceneRouter`, `monochrome-ledger.css`, and initial JUnit test harness.
+- [x] **Step 3 — `/scaffold`**: Create Maven `pom.xml` (Java 21 + JavaFX 21 + sqlite-jdbc + JUnit 5), 3-member package layout, `AppConfig`, `AppShell` (unified 56px top navbar), `SceneRouter`, `monochrome-ledger.css`, and initial JUnit test harness.
 - [ ] **Step 4 — `/backend`**: Implement Member 1 (Domain models, inheritance hierarchy, interfaces, enums, custom exceptions) & Member 2 (SQLite schema + `DatabaseInitializer` + seed data, `GenericRepository<T, ID>`, PBKDF2 `AuthService`, `LedgerService`, `BudgetService`, `AnalyticsService`, `CsvStreamHandler`, `BackgroundTaskManager` threads) + JUnit unit/integration/role-isolation tests.
 - [ ] **Step 5 — `/build-ui`**: Implement Member 3 (`LoginView`, `StudentDashboardView` with Overview + Runway Strip, Transactions + Undo, Budgets + threshold gauges, Analytics 3-chart suite, and CSV import/export dialogs) wired 100% to live SQLite services.
 - [ ] **Step 6 — `/admin`**: Implement strict role-isolated `AdminConsoleView` inside the exact same 56px top navbar (Users CRUD/toggle, App Settings editor, Legal Docs editor, Audit Logs table, 1-click Reset & Reseed Viva Demo Data, SQLite Backup trigger).
