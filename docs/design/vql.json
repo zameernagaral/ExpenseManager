@@ -1,0 +1,26 @@
+{
+  "app": "LedgerLite",
+  "kind": "javafx-desktop",
+  "DEV_URL": null,
+  "DEV_CMD": "mvn javafx:run",
+  "VQL_CMD": "mvn test -Dtest=*UiSmokeTest,*RoleIsolationTest",
+  "screenshotDir": "shots/",
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900 },
+    { "name": "mobile-narrow", "width": 390, "height": 844, "note": "Narrow-window check for the push-down tab panel (<768px). Minimum supported window is 960x640; this viewport is forced only in the UI smoke test." }
+  ],
+  "fonts": [
+    "Archivo",
+    "IBM Plex Sans",
+    "IBM Plex Mono"
+  ],
+  "a11y": true,
+  "a11yChecks": ["contrast-aa", "focus-ring-visible", "keyboard-tab-order", "no-role-bleed"],
+  "shell": { "topBarHeight": 56, "containerMaxWidth": 1120, "borderBottom": "1px solid #E5E5E5" },
+  "routes": [
+    { "path": "/dev/kit", "view": "DevKitView", "devOnly": true },
+    { "path": "/", "view": "LoginView", "ready": false },
+    { "path": "/student/overview", "view": "StudentDashboardView", "role": "STUDENT", "ready": false },
+    { "path": "/admin/users", "view": "AdminConsoleView", "role": "ADMIN", "ready": false }
+  ]
+}
