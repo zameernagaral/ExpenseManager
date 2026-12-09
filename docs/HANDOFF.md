@@ -1,5 +1,12 @@
 # Session Handoff Log
 
+## 2026-12-09 — `/build-ui`
+- **Model & Power:** Claude Sonnet 5.5 · Medium (handoff on Gemini 4 Hydrogen · Low)
+- **Files Changed:** `UiContext`, `ViewRegistry`, `Dialogs`, `LoginView`, `RunwayStrip`, `OverviewView`, `TransactionsView`, `BudgetsView`, `AnalyticsView`, `MainApp`, `monochrome-ledger.css`, `StudentUiFlowTest`, `docs/design/vql.json`, `docs/TASKS.md`
+- **DB / Auth / Test Status:** Student views wired to live SQLite services; `mvn test` 24/24 passing (including `StudentUiFlowTest` 5/5); `vql.json` student routes `ready: true`.
+- **Open Blockers:** None (`git tag v2-ui` needs manual commit/tag outside sandbox).
+- **Next Step:** Step 6 — `/admin` (strict role-isolated `AdminConsoleView` inside the 56px top navbar: Users CRUD/toggle, App Settings editor, Legal Docs editor, Audit Logs table, Reset & Reseed Viva Demo Data, SQLite Backup trigger).
+
 ## 2026-12-09 — `/backend`
 - **Model & Power:** Gemini 4 Neon · Medium (handoff on Gemini 4 Hydrogen · Low)
 - **Files Changed:** Member 1 (`enums/*`, `exception/*`, `model/*`), Member 2 (`repository/*`, `service/*`, `io/CsvStreamHandler`, `concurrent/*`, `ServiceRegistry`), `MainApp`, `scripts/db-backup.sh`, `scripts/db-restore-test.sh`, 5 JUnit suites (`DomainModelTest`, `DatabaseMigrationTest`, `AuthAndRoleSecurityTest`, `LedgerBudgetAnalyticsTest`, `CsvAndConcurrencyTest`, `AdminServiceTest`), `docs/TASKS.md`
@@ -20,10 +27,3 @@
 - **DB / Auth / Test Status:** Not yet scaffolded (Direction A — Departure Board approved).
 - **Open Blockers:** None.
 - **Next Step:** Step 3 — `/scaffold` (create Maven `pom.xml`, 3-member package layout, `AppConfig`, `AppShell`, `SceneRouter`, `monochrome-ledger.css`, and initial JUnit test harness).
-
-## 2026-12-09 — `/plan`
-- **Model & Power:** Gemini 4 Neon · Medium (handoff on Gemini 4 Hydrogen · Low)
-- **Files Changed:** `.gitignore`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/USER_FLOWS.md`, `docs/CONTENT.md`, `docs/TASKS.md`, `docs/refs/urls.md`, `docs/brand/.gitkeep`, `docs/design/.gitkeep`
-- **DB / Auth / Test Status:** Not yet scaffolded (planning phase complete; committed on `main`, working on `dev`).
-- **Open Blockers:** None.
-- **Next Step:** Step 2 — `/design` (define Swiss monochrome JavaFX visual system `docs/DESIGN.md`, tokens, Monthly Runway Strip spec, and `vql.json`).

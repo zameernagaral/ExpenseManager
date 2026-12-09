@@ -3,7 +3,7 @@
   "kind": "javafx-desktop",
   "DEV_URL": null,
   "DEV_CMD": "mvn javafx:run",
-  "VQL_CMD": "mvn test -Dtest=*UiSmokeTest,*RoleIsolationTest",
+  "VQL_CMD": "mvn test -Dtest=*UiSmokeTest,*RoleIsolationTest,*StudentUiFlowTest",
   "screenshotDir": "shots/",
   "viewports": [
     { "name": "desktop", "width": 1440, "height": 900 },
@@ -19,8 +19,11 @@
   "shell": { "topBarHeight": 56, "containerMaxWidth": 1120, "borderBottom": "1px solid #E5E5E5" },
   "routes": [
     { "path": "/dev/kit", "view": "DevKitView", "devOnly": true, "ready": true },
-    { "path": "/", "view": "LoginView", "ready": false },
-    { "path": "/student/overview", "view": "StudentDashboardView", "role": "STUDENT", "ready": false },
+    { "path": "/", "view": "LoginView", "ready": true },
+    { "path": "/student/overview", "view": "OverviewView", "role": "STUDENT", "ready": true },
+    { "path": "/student/transactions", "view": "TransactionsView", "role": "STUDENT", "ready": true },
+    { "path": "/student/budgets", "view": "BudgetsView", "role": "STUDENT", "ready": true },
+    { "path": "/student/analytics", "view": "AnalyticsView", "role": "STUDENT", "ready": true },
     { "path": "/admin/users", "view": "AdminConsoleView", "role": "ADMIN", "ready": false }
   ]
 }

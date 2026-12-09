@@ -25,7 +25,7 @@
     -font-mono: "IBM Plex Mono", monospace;
 
     -fx-background-color: -ground;
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 14px;
     -fx-text-fill: -ink;
 }
@@ -34,58 +34,58 @@
    Typography Scale
    -------------------------------------------------------------------------- */
 .type-h1 {
-    -fx-font-family: -font-display;
+    -fx-font-family: "Archivo SemiCondensed";
     -fx-font-size: 40px;
     -fx-font-weight: 700;
     -fx-text-fill: -ink;
 }
 
 .type-h2 {
-    -fx-font-family: -font-display;
+    -fx-font-family: "Archivo SemiCondensed";
     -fx-font-size: 28px;
     -fx-font-weight: 700;
     -fx-text-fill: -ink;
 }
 
 .type-h3 {
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 20px;
     -fx-font-weight: 600;
     -fx-text-fill: -ink;
 }
 
 .type-lead {
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 16px;
     -fx-text-fill: -ink-60;
 }
 
 .type-body {
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 14px;
     -fx-text-fill: -ink;
 }
 
 .type-small {
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 13px;
     -fx-text-fill: -ink-60;
 }
 
 .type-caption {
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 11px;
     -fx-text-fill: -ink-60;
 }
 
 .type-mono {
-    -fx-font-family: -font-mono;
+    -fx-font-family: "IBM Plex Mono";
     -fx-font-size: 14px;
     -fx-text-fill: -ink;
 }
 
 .type-runway {
-    -fx-font-family: -font-display;
+    -fx-font-family: "Archivo SemiCondensed";
     -fx-font-size: 72px;
     -fx-font-weight: 700;
     -fx-text-fill: -ink;
@@ -110,7 +110,7 @@
 }
 
 .wordmark {
-    -fx-font-family: -font-display;
+    -fx-font-family: "Archivo SemiCondensed";
     -fx-font-size: 14px;
     -fx-font-weight: 700;
     -fx-text-fill: -ink;
@@ -122,7 +122,7 @@
     -fx-border-color: transparent transparent transparent transparent;
     -fx-border-width: 0 0 2 0;
     -fx-text-fill: -ink-60;
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 14px;
     -fx-font-weight: 500;
     -fx-padding: 16 4 15 4;
@@ -233,7 +233,7 @@
    Two-Layer UI Kit: Signature Components
    -------------------------------------------------------------------------- */
 .sig-btn {
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 14px;
     -fx-font-weight: 500;
     -fx-min-height: 36;
@@ -332,7 +332,7 @@
     -fx-background-radius: 6;
     -fx-padding: 8 12 8 12;
     -fx-min-height: 36;
-    -fx-font-family: -font-body;
+    -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 14px;
     -fx-text-fill: -ink;
     -fx-prompt-text-fill: -ink-60;
