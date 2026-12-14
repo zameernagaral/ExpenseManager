@@ -168,6 +168,8 @@ public class AnalyticsView extends VBox {
         chart.setPrefHeight(height);
         chart.setHorizontalGridLinesVisible(true);
         chart.setVerticalGridLinesVisible(false);
+        chart.setAlternativeRowFillVisible(false);
+        chart.setAlternativeColumnFillVisible(false);
         chart.setMaxWidth(Double.MAX_VALUE);
     }
 

@@ -18,20 +18,33 @@ public class AdminDatabaseView extends VBox {
     public AdminDatabaseView(UiContext ctx) {
         super(0);
         this.ctx = ctx;
-        VBox page = AdminUi.page("view-admin-database", "Database",
+        VBox page = AdminUi.page("view-admin-database", "SQLite storage",
                 "Check the local SQLite file, take a backup, or restore the demo data.");
         health.setId("db-health");
         health.getStyleClass().add("type-mono");
         health.setWrapText(true);
         refreshHealth();
 
-        SignatureButton backup = SignatureButton.outline("Back up now");
+        SignatureButton backup = SignatureButton.primary("Back up now");
         backup.setId("backup-button");
         backup.setOnAction(e -> {
+            ctx.shell().setBusy(true);
+            backup.setDisable(true);
+            backup.setText("Backing up…");
             AdminUi.say(status, "Backing up…", false);
             ctx.services().getBackgroundTaskManager().backupDatabaseAsync(
-                    path -> Platform.runLater(() -> AdminUi.say(status, "Backup saved to " + path, false)),
-                    err -> Platform.runLater(() -> AdminUi.say(status, "Backup failed: " + err.getMessage(), true)));
+                    path -> Platform.runLater(() -> {
+                        ctx.shell().setBusy(false);
+                        backup.setDisable(false);
+                        backup.setText("Back up now");
+                        AdminUi.say(status, "Backup saved to " + path, false);
+                    }),
+                    err -> Platform.runLater(() -> {
+                        ctx.shell().setBusy(false);
+                        backup.setDisable(false);
+                        backup.setText("Back up now");
+                        AdminUi.say(status, "Backup failed: " + err.getMessage(), true);
+                    }));
         });
 
         SignatureButton reseed = SignatureButton.danger("Reset and reseed demo data");

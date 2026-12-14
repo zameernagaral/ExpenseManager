@@ -109,6 +109,20 @@
     -fx-alignment: center-left;
 }
 
+.top-bar-narrow {
+    -fx-padding: 0 12 0 12;
+}
+
+.top-bar-narrow .sig-btn-text {
+    -fx-padding: 0 6 0 6;
+    -fx-font-size: 13px;
+}
+
+.top-bar-narrow .user-pill {
+    -fx-padding: 4 7 4 7;
+    -fx-font-size: 12px;
+}
+
 .wordmark {
     -fx-font-family: "Archivo SemiCondensed";
     -fx-font-size: 14px;
@@ -198,6 +212,10 @@
     -fx-background-color: -ground;
 }
 
+.page-container-narrow {
+    -fx-padding: 16 16 32 16;
+}
+
 .app-footer {
     -fx-background-color: -ground;
     -fx-border-color: -ink-12 transparent transparent transparent;
@@ -207,6 +225,10 @@
     -fx-max-height: 32;
     -fx-padding: 0 24 0 24;
     -fx-alignment: center-left;
+}
+
+.app-footer-narrow {
+    -fx-padding: 0 12 0 12;
 }
 
 .footer-link {
@@ -355,6 +377,175 @@
     -fx-text-fill: -status-over;
 }
 
+/* TextArea (neutralize Modena inner viewport) */
+.text-area.sig-input-field {
+    -fx-padding: 0;
+}
+
+.text-area.sig-input-field .content {
+    -fx-background-color: -ground-2;
+    -fx-background-radius: 5;
+    -fx-padding: 8 12 8 12;
+}
+
+.text-area.sig-input-field:focused .content {
+    -fx-background-color: -ground;
+}
+
+/* ComboBox & DatePicker (replace raw Modena gradients with Departure Board inputs) */
+.combo-box,
+.date-picker {
+    -fx-background-color: -ground-2;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-size: 14px;
+}
+
+.combo-box:hover,
+.date-picker:hover {
+    -fx-border-color: -ink-60;
+}
+
+.combo-box:focused,
+.date-picker:focused,
+.date-picker:contains-focus {
+    -fx-background-color: -ground;
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ink;
+    -fx-padding: 4 10 4 10;
+}
+
+.combo-box .arrow-button,
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0 10 0 6;
+    -fx-cursor: hand;
+}
+
+.combo-box .arrow-button .arrow,
+.date-picker .arrow-button .arrow {
+    -fx-background-color: -ink-60;
+}
+
+.date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -ink;
+    -fx-padding: 4 8 4 10;
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 13px;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -ground;
+    -fx-border-color: -ink-12;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.10), 16, 0, 0, 4);
+}
+
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:selected {
+    -fx-background-color: -ground-2;
+    -fx-text-fill: -ink;
+}
+
+/* CheckBox (Departure Board square + 2px accent focus ring) */
+.check-box {
+    -fx-text-fill: -ink;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.check-box .box {
+    -fx-background-color: -ground;
+    -fx-border-color: -ink-60;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 3;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -accent;
+    -fx-border-color: -accent;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
+
+.check-box:focused .box {
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+}
+
+/* Minimal ScrollBars */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -ink-12;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -ink-60;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+/* Expandable Budget Rows */
+.budget-row {
+    -fx-background-color: -ground;
+    -fx-border-color: transparent transparent -ink-12 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 8 0 8;
+}
+
+.budget-row:hover {
+    -fx-background-color: -ground-2;
+}
+
+.budget-row:focused {
+    -fx-background-color: -ground-2;
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
 /* Signature Sub-Nav Tabs (40px underline strip) */
 .sig-subtabs {
     -fx-border-color: transparent transparent -ink-12 transparent;
@@ -456,6 +647,15 @@
     -fx-text-fill: -ink;
 }
 
+.table-view:focused {
+    -fx-border-color: -accent;
+    -fx-border-width: 2;
+}
+
+.table-view .column-header.amount-col .label {
+    -fx-alignment: center-right;
+}
+
 .table-cell {
     -fx-border-color: transparent;
     -fx-text-fill: -ink;
@@ -463,8 +663,60 @@
 }
 
 /* --------------------------------------------------------------------------
-   Charts (Override default JavaFX rainbow palette -> monochrome ink tints)
+   Charts (Monochrome ink tints, crisp hairlines, mono axis ticks)
    -------------------------------------------------------------------------- */
+.chart {
+    -fx-padding: 8 4 8 0;
+}
+
+.chart-plot-background {
+    -fx-background-color: -ground;
+}
+
+.chart-horizontal-grid-lines {
+    -fx-stroke: -ink-12;
+    -fx-stroke-dash-array: null;
+    -fx-stroke-width: 1;
+}
+
+.chart-vertical-grid-lines,
+.chart-alternative-row-fill,
+.chart-alternative-column-fill {
+    -fx-stroke: transparent;
+    -fx-fill: transparent;
+}
+
+.axis {
+    -fx-tick-label-fill: -ink-60;
+    -fx-tick-label-font-family: "IBM Plex Mono";
+    -fx-tick-label-font-size: 11px;
+}
+
+.axis-label {
+    -fx-text-fill: -ink-60;
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-size: 12px;
+}
+
+.axis-tick-mark,
+.axis-minor-tick-mark {
+    -fx-stroke: -ink-12;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 8 0 0 0;
+}
+
+.chart-legend-item {
+    -fx-text-fill: -ink-60;
+    -fx-font-size: 12px;
+}
+
+.chart-series-line {
+    -fx-stroke-width: 2px;
+}
+
 .default-color0.chart-pie,
 .default-color0.chart-bar,
 .default-color0.chart-series-line {
@@ -476,9 +728,9 @@
 .default-color1.chart-pie,
 .default-color1.chart-bar,
 .default-color1.chart-series-line {
-    -fx-pie-color: -accent;
-    -fx-bar-fill: -accent;
-    -fx-stroke: -accent;
+    -fx-pie-color: #C4C4C4;
+    -fx-bar-fill: #C4C4C4;
+    -fx-stroke: -ink-60;
 }
 
 .default-color2.chart-pie,

@@ -109,7 +109,7 @@ public class BudgetsView extends VBox {
             setMinHeight(ROW_COLLAPSED);
             setPrefHeight(ROW_COLLAPSED);
             setMaxHeight(ROW_COLLAPSED);
-            setStyle("-fx-border-color: transparent transparent -ink-12 transparent; -fx-border-width: 0 0 1 0;");
+            getStyleClass().add("budget-row");
             setFocusTraversable(true);
             setAccessibleText(category.getDisplayName() + " budget row");
 

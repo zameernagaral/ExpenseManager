@@ -25,7 +25,7 @@ public class AdminSettingsView extends VBox {
         FIELDS.put("institution_label", "Institution label");
         FIELDS.put("currency_symbol", "Currency symbol");
         FIELDS.put("warning_threshold_pct", "Budget warning threshold (%)");
-        FIELDS.put("accent_color", "Accent colour (#RRGGBB, blank for default)");
+        FIELDS.put("accent_color", "Accent color (#RRGGBB, blank for default)");
         FIELDS.put("login_headline", "Sign-in headline");
         FIELDS.put("login_subcopy", "Sign-in sub-copy");
         FIELDS.put("footer_contact", "Footer line");
@@ -41,8 +41,8 @@ public class AdminSettingsView extends VBox {
     public AdminSettingsView(UiContext ctx) {
         super(0);
         this.ctx = ctx;
-        VBox page = AdminUi.page("view-admin-settings", "App settings",
-                "Changes save to the database and show up in the top bar and sign-in screen straight away.");
+        VBox page = AdminUi.page("view-admin-settings", "Brand, defaults & legal",
+                "Saved values update the top bar, sign-in screen, and legal dialogs immediately.");
 
         VBox form = new VBox(16);
         try {
@@ -57,7 +57,7 @@ public class AdminSettingsView extends VBox {
         } catch (Exception e) {
             AdminUi.say(settingsStatus, ctx.handleFailure(e), true);
         }
-        SignatureButton save = SignatureButton.outline("Save settings");
+        SignatureButton save = SignatureButton.primary("Save settings");
         save.setId("save-settings-button");
         save.setOnAction(e -> saveSettings());
         form.getChildren().addAll(save, settingsStatus);
@@ -77,7 +77,7 @@ public class AdminSettingsView extends VBox {
             }
             String accent = inputs.get("accent_color").getValue().trim();
             if (!accent.isEmpty() && !accent.matches("^#[0-9A-Fa-f]{6}$")) {
-                inputs.get("accent_color").setError("Use a six-digit hex colour like #1A1A1A.");
+                inputs.get("accent_color").setError("Use a six-digit hex color like #1D4ED8.");
                 return;
             }
             List<String> changed = new ArrayList<>();

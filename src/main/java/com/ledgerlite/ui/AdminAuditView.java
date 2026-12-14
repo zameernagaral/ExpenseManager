@@ -3,6 +3,8 @@ package com.ledgerlite.ui;
 import com.ledgerlite.model.AuditLog;
 import com.ledgerlite.ui.components.SignatureButton;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -16,8 +18,8 @@ public class AdminAuditView extends VBox {
     public AdminAuditView(UiContext ctx) {
         super(0);
         this.ctx = ctx;
-        VBox page = AdminUi.page("view-admin-audit", "Audit logs",
-                "Every sign-in and admin change, newest first. Entries can't be edited.");
+        VBox page = AdminUi.page("view-admin-audit", "Activity log",
+                "Every sign-in and admin change, newest first. Entries cannot be edited.");
         rows.setId("audit-rows");
         SignatureButton refresh = SignatureButton.outline("Refresh");
         refresh.setOnAction(e -> load());
@@ -36,11 +38,17 @@ public class AdminAuditView extends VBox {
                 rows.getChildren().add(none);
             }
             for (AuditLog l : logs) {
+                Label details = new Label(l.details() == null ? "" : l.details());
+                details.getStyleClass().add("type-body");
+                details.setWrapText(true);
+                details.setMinWidth(0);
+                details.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(details, Priority.ALWAYS);
                 rows.getChildren().add(AdminUi.row(
-                        AdminUi.cell(AdminUi.stamp(l.createdAt()), 170, "type-caption"),
-                        AdminUi.cell(l.actorUsername() == null ? "system" : l.actorUsername(), 110, "type-mono"),
-                        AdminUi.cell(l.action(), 220, "type-mono"),
-                        AdminUi.cell(l.details(), 420, "type-body")));
+                        AdminUi.cell(AdminUi.stamp(l.createdAt()), 175, "type-mono"),
+                        AdminUi.cell(l.actorUsername() == null ? "system" : l.actorUsername(), 100, "type-mono"),
+                        AdminUi.cell(l.action(), 210, "type-mono"),
+                        details));
             }
         } catch (Exception e) {
             Label err = new Label(ctx.handleFailure(e));

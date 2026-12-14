@@ -156,6 +156,10 @@ class StudentUiFlowTest {
         FxTestHarness.runOnFxThread(() -> {
             Harness h = boot(home, 1440, 900);
             try {
+                h.router().navigate(SceneRouter.Route.LOGIN);
+                settle(h);
+                FxTestHarness.writePng(h.shell().snapshot(null, null), Paths.get("shots", "desktop-login.png"));
+
                 login(h, "aarav", "student123");
                 // add a real expense through the service so the views have current-month data
                 h.services().getLedgerService().addTransaction(

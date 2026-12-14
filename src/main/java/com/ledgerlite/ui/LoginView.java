@@ -23,7 +23,7 @@ public class LoginView extends VBox {
     private final SignatureTabs modeTabs;
     private final SignatureInput username = SignatureInput.text("Username", "e.g. aarav");
     private final SignatureInput fullName = SignatureInput.text("Full name", "As you want it shown");
-    private final SignatureInput password = SignatureInput.password("Password", "At least 8 characters");
+    private final SignatureInput password = SignatureInput.password("Password", "At least 6 characters");
     private final SignatureInput allowance = SignatureInput.text("Monthly allowance (optional)", "e.g. 12000");
     private final CheckBox consent = new CheckBox();
     private final Label consentError = new Label();

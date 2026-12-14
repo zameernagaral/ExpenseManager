@@ -7,8 +7,12 @@ import com.ledgerlite.ui.components.SignatureButton;
 import com.ledgerlite.ui.components.SignatureCard;
 import com.ledgerlite.ui.components.SignatureInput;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.control.Label;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -24,8 +28,8 @@ public class AdminUsersView extends VBox {
     public AdminUsersView(UiContext ctx) {
         super(0);
         this.ctx = ctx;
-        VBox page = AdminUi.page("view-admin-users", "Users",
-                "Create student accounts, switch them on or off, and handle deletion requests.");
+        VBox page = AdminUi.page("view-admin-users", "Student accounts",
+                "Create student accounts, toggle access, and resolve deletion requests.");
         usersBox.setId("admin-user-rows");
         requestsBox.setId("admin-deletion-rows");
 
@@ -33,12 +37,17 @@ public class AdminUsersView extends VBox {
         SignatureInput fullName = SignatureInput.text("Full name", "e.g. Priya Nair");
         SignatureInput password = SignatureInput.password("Temporary password", "6 characters or more");
         SignatureInput allowance = SignatureInput.text("Monthly allowance", "e.g. 12000");
+        username.setPrefWidth(160);
+        fullName.setPrefWidth(210);
+        password.setPrefWidth(190);
+        allowance.setPrefWidth(150);
         username.getControl().setId("new-user-username");
         fullName.getControl().setId("new-user-fullname");
         password.getControl().setId("new-user-password");
         allowance.getControl().setId("new-user-allowance");
-        SignatureButton create = SignatureButton.outline("Create student");
+        SignatureButton create = SignatureButton.primary("Create student");
         create.setId("create-student-button");
+        create.setMinWidth(Region.USE_PREF_SIZE);
         create.setOnAction(e -> {
             allowance.clearError();
             long paise = UiContext.parseRupeesToPaise(allowance.getValue());
@@ -64,8 +73,9 @@ public class AdminUsersView extends VBox {
                 AdminUi.say(status, ctx.handleFailure(ex), true);
             }
         });
-        HBox form = new HBox(16, username, fullName, password, allowance, create);
-        form.setAlignment(Pos.BOTTOM_LEFT);
+        FlowPane form = new FlowPane(16, 12, username, fullName, password, allowance, create);
+        form.setRowValignment(VPos.BOTTOM);
+        form.setPrefWrapLength(960);
 
         page.getChildren().addAll(
                 new SignatureCard(16, AdminUi.heading("New student"), form, status),
@@ -105,6 +115,7 @@ public class AdminUsersView extends VBox {
     private HBox userRow(User u, long myId) {
         SignatureButton toggle = SignatureButton.text(u.isActive() ? "Deactivate" : "Activate");
         toggle.setId("toggle-user-" + u.getUsername());
+        toggle.setMinWidth(Region.USE_PREF_SIZE);
         boolean self = u.getId() != null && u.getId() == myId;
         toggle.setDisable(self || u.getRole() == UserRole.ADMIN);
         toggle.setOnAction(e -> {
@@ -115,13 +126,22 @@ public class AdminUsersView extends VBox {
                 AdminUi.say(status, ctx.handleFailure(ex), true);
             }
         });
+        Label uname = AdminUi.cell(u.getUsername(), 110, "type-mono");
+        Label fname = new Label(u.getFullName() == null ? "" : u.getFullName());
+        fname.getStyleClass().add("type-body");
+        fname.setMinWidth(0);
+        fname.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(fname, Priority.ALWAYS);
+        if (ctx.shell().isNarrowMode()) {
+            return AdminUi.row(uname, fname, toggle);
+        }
         return AdminUi.row(
-                AdminUi.cell(u.getUsername(), 140, "type-mono"),
-                AdminUi.cell(u.getFullName(), 200, "type-body"),
+                uname,
+                fname,
                 AdminUi.cell(u.getRole().name().toLowerCase(), 80, "type-caption"),
                 AdminUi.cell(u.getRole() == UserRole.STUDENT ? ctx.money(u.getMonthlyAllowancePaise()) + " / month" : "", 160, "type-mono"),
                 AdminUi.cell(u.isActive() ? "Active" : "Inactive", 80, "type-caption"),
-                AdminUi.grow(), toggle);
+                toggle);
     }
 
     private HBox requestRow(DataDeletionRequest r) {

@@ -34,11 +34,14 @@ public class AppShell extends BorderPane {
     private final HBox topBar;
     private final HBox desktopTabBar;
     private final HBox rightControls;
+    private final Region leftSpacer;
+    private final Region rightSpacer;
     private final Button narrowMenuBtn;
     private final VBox narrowNavDrawer;
     private final ProgressBar dohertyProgress;
     private final VBox pageContainer;
     private final Label footerContactLabel;
+    private final HBox footer;
 
     private UserRole currentRole = UserRole.VISITOR;
     private String currentUsername = "";
@@ -59,6 +62,7 @@ public class AppShell extends BorderPane {
         wordmark = new Label("LEDGERLITE");
         wordmark.setId("app-wordmark");
         wordmark.getStyleClass().add("wordmark");
+        wordmark.setMinWidth(Region.USE_PREF_SIZE);
 
         // 2. Center tabs (desktop)
         desktopTabBar = new HBox(24);
@@ -69,6 +73,7 @@ public class AppShell extends BorderPane {
         narrowMenuBtn = new Button("Menu");
         narrowMenuBtn.setId("narrow-menu-toggle");
         narrowMenuBtn.getStyleClass().addAll("sig-btn", "sig-btn-text");
+        narrowMenuBtn.setMinWidth(Region.USE_PREF_SIZE);
         narrowMenuBtn.setVisible(false);
         narrowMenuBtn.setManaged(false);
         narrowMenuBtn.setOnAction(e -> toggleNarrowDrawer());
@@ -78,8 +83,8 @@ public class AppShell extends BorderPane {
         rightControls.setId("top-nav-right");
         rightControls.setAlignment(Pos.CENTER_RIGHT);
 
-        Region leftSpacer = new Region();
-        Region rightSpacer = new Region();
+        leftSpacer = new Region();
+        rightSpacer = new Region();
         HBox.setHgrow(leftSpacer, Priority.ALWAYS);
         HBox.setHgrow(rightSpacer, Priority.ALWAYS);
 
@@ -130,6 +135,7 @@ public class AppShell extends BorderPane {
         footerContactLabel = new Label("LedgerLite Local · Student Edition");
         footerContactLabel.setId("footer-contact");
         footerContactLabel.getStyleClass().add("type-caption");
+        footerContactLabel.setMinWidth(0);
 
         Region footerSpacer = new Region();
         HBox.setHgrow(footerSpacer, Priority.ALWAYS);
@@ -138,7 +144,7 @@ public class AppShell extends BorderPane {
         Button termsBtn = footerLinkButton("Terms", "terms");
         Button aboutBtn = footerLinkButton("About", "about");
 
-        HBox footer = new HBox(8, footerContactLabel, footerSpacer, privacyBtn, termsBtn, aboutBtn);
+        footer = new HBox(8, footerContactLabel, footerSpacer, privacyBtn, termsBtn, aboutBtn);
         footer.setId("app-footer");
         footer.getStyleClass().add("app-footer");
         setBottom(footer);
@@ -275,10 +281,12 @@ public class AppShell extends BorderPane {
             Label pill = new Label(currentUsername + " · " + currentRole.getDisplayLabel());
             pill.setId("user-pill");
             pill.getStyleClass().add("user-pill");
+            pill.setMinWidth(Region.USE_PREF_SIZE);
 
             Button signOutBtn = new Button("Sign Out");
             signOutBtn.setId("sign-out-button");
             signOutBtn.getStyleClass().addAll("sig-btn", "sig-btn-text");
+            signOutBtn.setMinWidth(Region.USE_PREF_SIZE);
             signOutBtn.setOnAction(e -> {
                 if (onSignOut != null) {
                     onSignOut.run();
@@ -289,6 +297,7 @@ public class AppShell extends BorderPane {
             Button aboutBtn = new Button("About");
             aboutBtn.setId("top-about-button");
             aboutBtn.getStyleClass().addAll("sig-btn", "sig-btn-text");
+            aboutBtn.setMinWidth(Region.USE_PREF_SIZE);
             aboutBtn.setOnAction(e -> {
                 if (onFooterLink != null) {
                     onFooterLink.accept("about");
@@ -304,9 +313,22 @@ public class AppShell extends BorderPane {
 
         desktopTabBar.setVisible(hasTabs && !narrowMode);
         desktopTabBar.setManaged(hasTabs && !narrowMode);
+        rightSpacer.setVisible(!narrowMode);
+        rightSpacer.setManaged(!narrowMode);
 
         narrowMenuBtn.setVisible(hasTabs && narrowMode);
         narrowMenuBtn.setManaged(hasTabs && narrowMode);
+
+        topBar.setSpacing(narrowMode ? 6 : 16);
+        rightControls.setSpacing(narrowMode ? 4 : 12);
+        topBar.getStyleClass().remove("top-bar-narrow");
+        footer.getStyleClass().remove("app-footer-narrow");
+        pageContainer.getStyleClass().remove("page-container-narrow");
+        if (narrowMode) {
+            topBar.getStyleClass().add("top-bar-narrow");
+            footer.getStyleClass().add("app-footer-narrow");
+            pageContainer.getStyleClass().add("page-container-narrow");
+        }
 
         if (!narrowMode) {
             drawerOpen = false;
@@ -325,6 +347,7 @@ public class AppShell extends BorderPane {
         Button btn = new Button(label);
         btn.setId("footer-link-" + slug);
         btn.getStyleClass().add("footer-link");
+        btn.setMinWidth(Region.USE_PREF_SIZE);
         btn.setOnAction(e -> {
             if (onFooterLink != null) {
                 onFooterLink.accept(slug);

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Map;
 import java.util.Properties;
 
@@ -28,6 +29,10 @@ class AdminUiFlowTest {
     }
 
     private Harness boot(Path home) throws Exception {
+        return boot(home, 1440, 900);
+    }
+
+    private Harness boot(Path home, double width, double height) throws Exception {
         AppConfig config = AppConfig.loadAndValidate(Map.of(),
                 Map.of("LEDGERLITE_ENV", "development", "LEDGERLITE_HOME", home.toString(),
                         "LEDGERLITE_REDUCE_MOTION", "true"), new Properties());
@@ -36,7 +41,7 @@ class AdminUiFlowTest {
         AppShell shell = new AppShell();
         SceneRouter router = new SceneRouter(config, shell);
         ViewRegistry.install(new UiContext(services, config, shell, router));
-        Scene scene = new Scene(shell, 1440, 900);
+        Scene scene = new Scene(shell, width, height);
         scene.getStylesheets().add(getClass().getResource("/styles/monochrome-ledger.css").toExternalForm());
         return new Harness(services, shell, router);
     }
@@ -77,6 +82,7 @@ class AdminUiFlowTest {
                 ((Button) h.shell().lookup("#create-student-button")).fire();
                 settle(h);
                 assertNotNull(h.shell().lookup("#toggle-user-priya"));
+                FxTestHarness.writePng(h.shell().snapshot(null, null), Paths.get("shots", "desktop-admin-users.png"));
                 assertTrue(h.services().getAdminService().listUsers().stream()
                         .anyMatch(u -> u.getUsername().equals("priya") && u.isActive()));
 
@@ -87,6 +93,7 @@ class AdminUiFlowTest {
 
                 // settings: title change is saved and applied to the shell
                 go(h, SceneRouter.Route.ADMIN_SETTINGS);
+                FxTestHarness.writePng(h.shell().snapshot(null, null), Paths.get("shots", "desktop-admin-settings.png"));
                 ((TextField) h.shell().lookup("#setting-app_title")).setText("PAISA LEDGER");
                 ((Button) h.shell().lookup("#save-settings-button")).fire();
                 assertEquals("PAISA LEDGER", h.services().getSiteContentService().getSetting("app_title", ""));
@@ -108,11 +115,28 @@ class AdminUiFlowTest {
                 assertTrue(h.services().getAdminService().listAuditLogs(100).stream()
                         .anyMatch(l -> "ADMIN_CREATE_USER".equals(l.action())));
                 assertNotNull(h.shell().lookup("#audit-rows"));
+                FxTestHarness.writePng(h.shell().snapshot(null, null), Paths.get("shots", "desktop-admin-audit.png"));
 
                 // database health
                 go(h, SceneRouter.Route.ADMIN_DATABASE);
                 assertTrue(((javafx.scene.control.Label) h.shell().lookup("#db-health")).getText().startsWith("Connected"));
                 assertNotNull(h.shell().lookup("#reseed-button"));
+                FxTestHarness.writePng(h.shell().snapshot(null, null), Paths.get("shots", "desktop-admin-database.png"));
+            } finally {
+                h.services().shutdown();
+            }
+        });
+    }
+
+    @Test
+    void adminNarrowViewportCollapsesAndCapturesMobileShot(@TempDir Path home) throws Throwable {
+        FxTestHarness.runOnFxThread(() -> {
+            Harness h = boot(home, 390, 844);
+            try {
+                login(h, "admin", "admin123");
+                assertTrue(h.shell().isNarrowMode());
+                assertNotNull(h.shell().lookup("#narrow-menu-toggle"));
+                FxTestHarness.writePng(h.shell().snapshot(null, null), Paths.get("shots", "mobile-admin-users.png"));
             } finally {
                 h.services().shutdown();
             }

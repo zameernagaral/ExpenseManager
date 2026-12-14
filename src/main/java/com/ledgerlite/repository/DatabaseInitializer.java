@@ -397,7 +397,7 @@ public final class DatabaseInitializer {
                                 + "and CSV exports are stored locally in `~/.ledgerlite/ledgerlite.db` and `~/.ledgerlite/backups/`. "
                                 + "No data is sent to any external server, analytics service, or third party. Passwords are stored "
                                 + "using salted PBKDF2-HMAC-SHA256 hashing. You may request account and data deletion at any time "
-                                + "from your profile menu, or delete the `~/.ledgerlite` folder directly."
+                                + "from Account and privacy on your Overview page, or delete the `~/.ledgerlite` folder directly."
                 },
                 {
                         "terms",

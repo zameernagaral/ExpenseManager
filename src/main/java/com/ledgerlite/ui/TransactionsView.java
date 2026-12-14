@@ -306,6 +306,7 @@ public class TransactionsView extends VBox {
         modeCol.setSortable(false);
 
         TableColumn<Transaction, String> amtCol = new TableColumn<>("Amount");
+        amtCol.getStyleClass().add("amount-col");
         amtCol.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
                 ctx.money(c.getValue().signedAmountPaise())));
         amtCol.setPrefWidth(140);
@@ -327,6 +328,7 @@ public class TransactionsView extends VBox {
 
             {
                 del.setMinHeight(28);
+                setAlignment(Pos.CENTER_RIGHT);
                 del.setOnAction(e -> {
                     Transaction tx = getTableView().getItems().get(getIndex());
                     delete(tx);
