@@ -1,9 +1,6 @@
 package com.ledgerlite.ui;
 
 import com.ledgerlite.exception.DatabaseOperationException;
-import com.ledgerlite.ui.components.SignatureCard;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 
 /** Registers every route's view factory and wires shell callbacks (sign-out, footer dialogs, DB-backed brand). */
 public final class ViewRegistry {
@@ -30,11 +27,10 @@ public final class ViewRegistry {
         router.registerView(SceneRouter.Route.STUDENT_BUDGETS, () -> new BudgetsView(ctx));
         router.registerView(SceneRouter.Route.STUDENT_ANALYTICS, () -> new AnalyticsView(ctx));
 
-        // Admin screens are built in Step 6 (/admin); until then each route shows an honest stub.
-        router.registerView(SceneRouter.Route.ADMIN_USERS, () -> stub("view-admin-users", "Users"));
-        router.registerView(SceneRouter.Route.ADMIN_SETTINGS, () -> stub("view-admin-settings", "App settings"));
-        router.registerView(SceneRouter.Route.ADMIN_AUDIT, () -> stub("view-admin-audit", "Audit logs"));
-        router.registerView(SceneRouter.Route.ADMIN_DATABASE, () -> stub("view-admin-database", "Database"));
+        router.registerView(SceneRouter.Route.ADMIN_USERS, () -> new AdminUsersView(ctx));
+        router.registerView(SceneRouter.Route.ADMIN_SETTINGS, () -> new AdminSettingsView(ctx));
+        router.registerView(SceneRouter.Route.ADMIN_AUDIT, () -> new AdminAuditView(ctx));
+        router.registerView(SceneRouter.Route.ADMIN_DATABASE, () -> new AdminDatabaseView(ctx));
     }
 
     public static void signOut(UiContext ctx) {
@@ -48,16 +44,5 @@ public final class ViewRegistry {
         services.getLedgerService().clearUndoStack();
         ctx.drafts().clear();
         ctx.router().signOut();
-    }
-
-    private static VBox stub(String id, String title) {
-        Label h1 = new Label(title);
-        h1.setId("page-h1");
-        h1.getStyleClass().add("type-h1");
-        Label lead = new Label("This admin screen is built in the next step.");
-        lead.getStyleClass().add("type-lead");
-        VBox box = new VBox(16, new SignatureCard(h1, lead));
-        box.setId(id);
-        return box;
     }
 }

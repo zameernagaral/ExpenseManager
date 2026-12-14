@@ -3,7 +3,7 @@
   "kind": "javafx-desktop",
   "DEV_URL": null,
   "DEV_CMD": "mvn javafx:run",
-  "VQL_CMD": "mvn test -Dtest=*UiSmokeTest,*RoleIsolationTest,*StudentUiFlowTest",
+  "VQL_CMD": "mvn test -Dtest=*UiSmokeTest,*RoleIsolationTest,*StudentUiFlowTest,*AdminUiFlowTest",
   "screenshotDir": "shots/",
   "viewports": [
     { "name": "desktop", "width": 1440, "height": 900 },
@@ -24,6 +24,9 @@
     { "path": "/student/transactions", "view": "TransactionsView", "role": "STUDENT", "ready": true },
     { "path": "/student/budgets", "view": "BudgetsView", "role": "STUDENT", "ready": true },
     { "path": "/student/analytics", "view": "AnalyticsView", "role": "STUDENT", "ready": true },
-    { "path": "/admin/users", "view": "AdminConsoleView", "role": "ADMIN", "ready": false }
+    { "path": "/admin/users", "view": "AdminUsersView", "role": "ADMIN", "ready": true },
+    { "path": "/admin/settings", "view": "AdminSettingsView", "role": "ADMIN", "ready": true },
+    { "path": "/admin/audit", "view": "AdminAuditView", "role": "ADMIN", "ready": true },
+    { "path": "/admin/database", "view": "AdminDatabaseView", "role": "ADMIN", "ready": true }
   ]
 }

@@ -1,5 +1,12 @@
 # Session Handoff Log
 
+## 2026-12-14 — `/admin`
+- **Model & Power:** Claude Sonnet 5.5 · Medium (handoff on Gemini 4 Hydrogen · Low)
+- **Files Changed:** `AdminUi`, `AdminUsersView`, `AdminSettingsView`, `AdminAuditView`, `AdminDatabaseView`, `ViewRegistry` (stubs removed), `AdminUiFlowTest`, `docs/design/vql.json`, `docs/TASKS.md`
+- **DB / Auth / Test Status:** Admin screens wired to `AdminService` (create/toggle users, deletion queue, settings, legal docs, audit, health, backup, reseed); full `mvn test` green, incl. `AdminUiFlowTest` (admin flow + student blocked).
+- **Open Blockers:** None (`git tag v3-admin` is a manual step; Maven needs to run outside the sandbox for `~/.m2` locks).
+- **Next Step:** Step 8 — `/critique` (Step 7 `/feature` is skipped).
+
 ## 2026-12-09 — `/build-ui`
 - **Model & Power:** Claude Sonnet 5.5 · Medium (handoff on Gemini 4 Hydrogen · Low)
 - **Files Changed:** `UiContext`, `ViewRegistry`, `Dialogs`, `LoginView`, `RunwayStrip`, `OverviewView`, `TransactionsView`, `BudgetsView`, `AnalyticsView`, `MainApp`, `monochrome-ledger.css`, `StudentUiFlowTest`, `docs/design/vql.json`, `docs/TASKS.md`
