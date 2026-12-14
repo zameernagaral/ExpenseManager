@@ -1,29 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-DB_PATH="${LEDGERLITE_DB_PATH:-$HOME/.ledgerlite/ledgerlite.db}"
-BACKUP_DIR="${LEDGERLITE_BACKUP_DIR:-$HOME/.ledgerlite/backups}"
-
-if [ ! -f "$DB_PATH" ]; then
-  echo "ERROR: Source SQLite database not found at $DB_PATH" >&2
-  exit 1
-fi
+umask 077
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
-
-TEST_BACKUP="$TMP_DIR/restore-test.db"
-if command -v sqlite3 >/dev/null 2>&1; then
-  sqlite3 "$DB_PATH" "VACUUM INTO '$TEST_BACKUP';"
-  INTEGRITY="$(sqlite3 "$TEST_BACKUP" "PRAGMA integrity_check;")"
-  USER_COUNT="$(sqlite3 "$TEST_BACKUP" "SELECT COUNT(*) FROM users;")"
-  if [ "$INTEGRITY" != "ok" ]; then
-    echo "ERROR: Backup integrity check failed: $INTEGRITY" >&2
-    exit 1
-  fi
-  echo "Restore drill PASSED: integrity=$INTEGRITY, users=$USER_COUNT, source=$DB_PATH, backupDir=$BACKUP_DIR"
-else
-  cp "$DB_PATH" "$TEST_BACKUP"
-  test -s "$TEST_BACKUP"
-  echo "Restore drill PASSED (file copy verified; sqlite3 CLI not installed)."
-fi
+# Exercise the real backup path without pruning any existing snapshots.
+LEDGERLITE_BACKUP_DIR="$TMP_DIR" "$(dirname "$0")/db-backup.sh"
+cp "$TMP_DIR"/ledgerlite-backup-*.db "$TMP_DIR/restored.db"
+cd "$TMP_DIR"
+[[ $(sqlite3 restored.db 'PRAGMA integrity_check;') == ok ]]
+[[ -z $(sqlite3 restored.db 'PRAGMA foreign_key_check;') ]]
+USER_COUNT="$(sqlite3 restored.db 'SELECT COUNT(*) FROM users;')"
+echo "Restore drill PASSED with integrity ok, no FK violations and $USER_COUNT users."

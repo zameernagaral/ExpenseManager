@@ -5,6 +5,8 @@ import com.ledgerlite.model.Transaction;
 import com.ledgerlite.repository.DatabaseConnectionManager;
 import com.ledgerlite.service.BudgetService;
 
+import com.ledgerlite.service.SessionManager;
+import com.ledgerlite.enums.UserRole;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,13 +22,15 @@ public final class BackgroundTaskManager {
     private final CsvStreamHandler csvStreamHandler;
     private final DatabaseConnectionManager connectionManager;
     private final Path backupDir;
+    private final SessionManager sessions;
 
     public BackgroundTaskManager(
             BudgetService budgetService,
             CsvStreamHandler csvStreamHandler,
             DatabaseConnectionManager connectionManager,
-            Path backupDir
+            Path backupDir, SessionManager sessions
     ) {
+        this.sessions = sessions;
         this.budgetMonitorThread = new BudgetMonitorThread(budgetService);
         this.csvStreamHandler = csvStreamHandler;
         this.connectionManager = connectionManager;
@@ -56,6 +60,7 @@ public final class BackgroundTaskManager {
                     onSuccess.accept(count);
                 }
             } catch (Throwable t) {
+                com.ledgerlite.config.ErrorMonitor.capture(t);
                 if (onFailure != null) {
                     onFailure.accept(t);
                 }
@@ -79,6 +84,7 @@ public final class BackgroundTaskManager {
                     onSuccess.accept(imported);
                 }
             } catch (Throwable t) {
+                com.ledgerlite.config.ErrorMonitor.capture(t);
                 if (onFailure != null) {
                     onFailure.accept(t);
                 }
@@ -90,6 +96,7 @@ public final class BackgroundTaskManager {
     }
 
     public Thread backupDatabaseAsync(Consumer<Path> onSuccess, Consumer<Throwable> onFailure) {
+        sessions.requireRole(UserRole.ADMIN);
         DatabaseBackupWorker runnable = new DatabaseBackupWorker(connectionManager, backupDir, onSuccess, onFailure);
         Thread worker = new Thread(runnable, "ledgerlite-db-backup");
         worker.setDaemon(true);

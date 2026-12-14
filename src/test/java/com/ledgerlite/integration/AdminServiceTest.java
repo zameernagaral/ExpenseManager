@@ -64,7 +64,9 @@ class AdminServiceTest {
             reg.getAuthService().login("admin", "admin123");
             List<DataDeletionRequest> requests = reg.getAdminService().listDataDeletionRequests();
             assertEquals(1, requests.size());
+            assertFalse(reg.getAdminService().resolveDataDeletionRequest(req.id(), kiran.getId() + 1, "COMPLETED"));
             assertTrue(reg.getAdminService().resolveDataDeletionRequest(req.id(), kiran.getId(), "COMPLETED"));
+            assertFalse(reg.getAdminService().resolveDataDeletionRequest(req.id(), kiran.getId(), "DISMISSED"));
 
             // Verify audit logs recorded admin actions
             assertTrue(reg.getAdminService().listAuditLogs(50).size() >= 5);

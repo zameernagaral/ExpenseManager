@@ -12,6 +12,9 @@ import com.ledgerlite.model.RecurringExpense;
 import com.ledgerlite.model.Transaction;
 import com.ledgerlite.repository.TransactionRepository;
 
+import com.ledgerlite.service.SessionManager;
+import com.ledgerlite.enums.UserRole;
+import com.ledgerlite.exception.UnauthorizedRoleException;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
@@ -39,7 +42,10 @@ public class CsvStreamHandler {
     private final Object fileLock = new Object();
     private final TransactionRepository transactionRepository;
 
-    public CsvStreamHandler(TransactionRepository transactionRepository) {
+    private final SessionManager sessions;
+
+    public CsvStreamHandler(TransactionRepository transactionRepository, SessionManager sessions) {
+        this.sessions = sessions;
         this.transactionRepository = transactionRepository;
     }
 
@@ -49,6 +55,10 @@ public class CsvStreamHandler {
     public int exportTransactions(Path targetFile, List<Transaction> transactions)
             throws DatabaseOperationException {
         synchronized (fileLock) {
+            long owner = sessions.requireRole(UserRole.STUDENT).getId();
+            if (transactions.stream().anyMatch(tx -> tx.getUserId() != owner)) {
+                throw new UnauthorizedRoleException("Cannot export another student's ledger.");
+            }
             try (BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(targetFile.toFile()))) {
                 out.write((Exportable.csvHeader() + "\r\n").getBytes(StandardCharsets.UTF_8));
                 int count = 0;
@@ -71,6 +81,7 @@ public class CsvStreamHandler {
     public List<Transaction> importTransactions(Path sourceFile, long userId)
             throws DatabaseOperationException {
         synchronized (fileLock) {
+            sessions.requireOwnership(userId);
             String content = readFileBytes(sourceFile);
             List<String> lines = splitCsvLines(content);
             if (lines.isEmpty()) {
@@ -95,6 +106,7 @@ public class CsvStreamHandler {
             }
 
             // Atomic insert: if any SQLite constraint fails, entire batch rolls back
+            sessions.requireOwnership(userId);
             return transactionRepository.saveAllAtomic(parsed);
         }
     }
@@ -112,7 +124,10 @@ public class CsvStreamHandler {
                 }
                 buffer.write(chunk, 0, read);
             }
-            return buffer.toString(StandardCharsets.UTF_8);
+            String csv = StandardCharsets.UTF_8.newDecoder()
+                    .decode(java.nio.ByteBuffer.wrap(buffer.toByteArray())).toString();
+            if (csv.indexOf(0) >= 0) throw new DatabaseOperationException("Expected a UTF-8 CSV file.");
+            return csv;
         } catch (IOException e) {
             throw new DatabaseOperationException("Failed to read CSV file " + sourceFile, e);
         }
@@ -133,7 +148,11 @@ public class CsvStreamHandler {
             ExpenseCategory category = ExpenseCategory.valueOf(cols.get(3).trim().toUpperCase());
             PaymentMode mode = PaymentMode.valueOf(cols.get(4).trim().toUpperCase());
 
-            BigDecimal amountInr = new BigDecimal(cols.get(5).trim());
+            String amount = cols.get(5).trim();
+            if (!amount.matches("[0-9]{1,17}([.][0-9]{1,2})?")) {
+                throw new IllegalArgumentException("Invalid amount.");
+            }
+            BigDecimal amountInr = new BigDecimal(amount);
             long amountPaise = amountInr.multiply(BigDecimal.valueOf(100))
                     .setScale(0, RoundingMode.HALF_UP)
                     .longValueExact();
@@ -160,7 +179,7 @@ public class CsvStreamHandler {
     /**
      * Splits CSV text into logical lines while preserving quoted newlines.
      */
-    private List<String> splitCsvLines(String content) {
+    private List<String> splitCsvLines(String content) throws DatabaseOperationException {
         List<String> lines = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean inQuotes = false;
@@ -179,6 +198,7 @@ public class CsvStreamHandler {
                 current.append(c);
             }
         }
+        if (inQuotes) throw new DatabaseOperationException("Unclosed CSV field.");
         if (!current.isEmpty()) {
             lines.add(current.toString());
         }

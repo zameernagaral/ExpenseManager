@@ -49,7 +49,7 @@ public class SessionRepository {
     }
 
     public Optional<SessionRecord> findActiveByToken(String token) throws DatabaseOperationException {
-        String sql = "SELECT * FROM sessions WHERE token = ? AND revoked_at IS NULL";
+        String sql = "SELECT s.* FROM sessions s JOIN users u ON s.user_id = u.id WHERE s.token = ? AND s.revoked_at IS NULL AND u.is_active = 1 AND u.deleted_at IS NULL";
         try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, token);

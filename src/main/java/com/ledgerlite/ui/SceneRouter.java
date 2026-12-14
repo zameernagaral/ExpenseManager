@@ -187,8 +187,9 @@ public class SceneRouter {
             Node view = factory.get();
             shell.setContent(view);
         } catch (Exception ex) {
+            com.ledgerlite.config.ErrorMonitor.capture(ex);
             shell.setContent(ErrorBoundaryView.unexpectedError(
-                    "Unable to render " + route.getPath() + ": " + ex.getMessage(),
+                    "Unable to render " + route.getPath() + ". Please try again.",
                     () -> navigate(route)
             ));
         }

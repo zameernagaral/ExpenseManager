@@ -2,7 +2,9 @@ package com.ledgerlite.service;
 
 import com.ledgerlite.enums.UserRole;
 import com.ledgerlite.exception.UnauthorizedRoleException;
+import com.ledgerlite.exception.DatabaseOperationException;
 import com.ledgerlite.model.User;
+import com.ledgerlite.repository.SessionRepository;
 
 import java.util.Optional;
 
@@ -15,7 +17,13 @@ public final class SessionManager {
     private volatile User currentUser;
     private volatile String currentToken;
 
-    public synchronized void establish(User user, String token) {
+    private final SessionRepository sessions;
+
+    public SessionManager(SessionRepository sessions) {
+        this.sessions = sessions;
+    }
+
+    synchronized void establish(User user, String token) {
         this.currentUser = user;
         this.currentToken = token;
     }
@@ -46,10 +54,7 @@ public final class SessionManager {
      * Deny-by-default RBAC check: throws UnauthorizedRoleException unless authenticated with exact role.
      */
     public User requireRole(UserRole requiredRole) {
-        User u = currentUser;
-        if (u == null) {
-            throw new UnauthorizedRoleException("Authentication required for " + requiredRole + " action.");
-        }
+        User u = requireAuthenticated();
         if (u.getRole() != requiredRole) {
             throw new UnauthorizedRoleException(
                     "Access denied: role " + u.getRole() + " cannot perform " + requiredRole + " action."
@@ -61,12 +66,20 @@ public final class SessionManager {
     /**
      * Requires any authenticated user (STUDENT or ADMIN).
      */
-    public User requireAuthenticated() {
+    public synchronized User requireAuthenticated() {
         User u = currentUser;
         if (u == null || !u.getRole().isAuthenticated()) {
             throw new UnauthorizedRoleException("Authentication required.");
         }
-        return u;
+        try {
+            if (sessions.findActiveByToken(currentToken).filter(s -> s.userId() == u.getId()).isPresent()) {
+                return u;
+            }
+        } catch (DatabaseOperationException e) {
+            throw new UnauthorizedRoleException("Unable to verify session.");
+        }
+        clear();
+        throw new UnauthorizedRoleException("Session expired or revoked.");
     }
 
     /**

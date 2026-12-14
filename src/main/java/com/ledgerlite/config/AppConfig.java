@@ -32,6 +32,11 @@ public final class AppConfig {
     private final Path backupDir;
     private final Path logDir;
     private final boolean reduceMotion;
+    private final String adminPassword;
+    private final String sentryDsn;
+
+    String adminPassword() { return adminPassword; }
+    public String sentryDsn() { return sentryDsn; }
 
     private AppConfig(
             String environment,
@@ -39,7 +44,7 @@ public final class AppConfig {
             Path dbPath,
             Path backupDir,
             Path logDir,
-            boolean reduceMotion
+            boolean reduceMotion, String adminPassword, String sentryDsn
     ) {
         this.environment = environment;
         this.homeDir = homeDir;
@@ -47,6 +52,8 @@ public final class AppConfig {
         this.backupDir = backupDir;
         this.logDir = logDir;
         this.reduceMotion = reduceMotion;
+        this.adminPassword = adminPassword;
+        this.sentryDsn = sentryDsn;
     }
 
     public static AppConfig loadAndValidate() {
@@ -95,7 +102,9 @@ public final class AppConfig {
         }
         ensureWritableDirectory("LEDGERLITE_DB_PATH parent", dbParent);
 
-        return new AppConfig(environment, homeDir, dbPath, backupDir, logDir, reduceMotion);
+        return new AppConfig(environment, homeDir, dbPath, backupDir, logDir, reduceMotion,
+                resolve("LEDGERLITE_ADMIN_PASSWORD", "ledgerlite.admin.password", "", dotEnv, env, sysProps),
+                resolve("SENTRY_DSN", "sentry.dsn", "", dotEnv, env, sysProps));
     }
 
     public void configureLogging() {
@@ -173,7 +182,7 @@ public final class AppConfig {
         for (String forbidden : FORBIDDEN_PLACEHOLDERS) {
             if (lower.contains(forbidden)) {
                 throw new IllegalStateException(
-                        "Configuration key " + key + " contains placeholder value '" + value + "'."
+                        "Configuration key " + key + " contains a placeholder value."
                 );
             }
         }

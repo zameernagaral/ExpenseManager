@@ -109,6 +109,16 @@ class UiSmokeTest {
             FxTestHarness.writePng(snapshot, shotPath);
             assertTrue(Files.exists(shotPath) && Files.size(shotPath) > 0, "Snapshot PNG must be written");
 
+            for (int width : new int[]{360, 390, 768, 1024, 1440}) {
+                AppShell probe = new AppShell();
+                probe.setContent(new DevKitView(true));
+                Scene scene = new Scene(probe, width, 844);
+                scene.getStylesheets().add(cssUrl.toExternalForm());
+                probe.applyCss();
+                probe.layout();
+                assertTrue(probe.getPageContainer().getWidth() <= width, "Container exceeds " + width);
+            }
+
             // 7. Narrow viewport check (390x844) with authenticated tabs
             AppShell narrowShell = new AppShell();
             narrowShell.configureForRole(UserRole.STUDENT, "aarav", SceneRouter.STUDENT_TABS, SceneRouter.Route.STUDENT_OVERVIEW.name());

@@ -56,6 +56,7 @@ public class DatabaseBackupWorker implements Runnable {
                 onSuccess.accept(created);
             }
         } catch (Throwable t) {
+            com.ledgerlite.config.ErrorMonitor.capture(t);
             LOGGER.log(Level.WARNING, "SQLite backup worker failed", t);
             if (onFailure != null) {
                 onFailure.accept(t);

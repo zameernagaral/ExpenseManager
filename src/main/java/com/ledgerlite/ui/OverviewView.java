@@ -274,7 +274,7 @@ public class OverviewView extends VBox {
         VBox box = new VBox(8);
         Label title = new Label("Account and privacy");
         title.getStyleClass().add("type-h3");
-        Label copy = new Label("Your ledger lives only in a database on this computer. You can ask the administrator to erase it.");
+        Label copy = new Label("You can request account closure. Your ledger and backups remain on this computer.");
         copy.getStyleClass().add("type-small");
         copy.setWrapText(true);
         copy.setMaxWidth(560);
@@ -288,7 +288,7 @@ public class OverviewView extends VBox {
         del.setId("request-deletion");
         del.setOnAction(e -> {
             var reason = Dialogs.promptReason(ctx, "Request data deletion",
-                    "The administrator will review your request and erase your account and transactions. "
+                    "Approval disables sign-in and keeps your records on disk. "
                             + "You stay signed in until it is processed.", "Send request");
             if (reason.isEmpty()) {
                 return;

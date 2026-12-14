@@ -94,4 +94,69 @@ class AuthAndRoleSecurityTest {
             reg.shutdown();
         }
     }
+
+    @Test
+    void productionDoesNotInheritDemoAccess(@TempDir Path dir) throws Exception {
+        var config = AppConfig.loadAndValidate(Map.of(), Map.of("LEDGERLITE_ENV", "production",
+                "LEDGERLITE_HOME", dir.toString(), "LEDGERLITE_ADMIN_PASSWORD", "first-launch-test-only"), new Properties());
+        var reg = ServiceRegistry.bootstrap(config);
+        try {
+            assertThrows(AuthenticationException.class, () -> reg.getAuthService().login("admin", "admin123"));
+            assertThrows(AuthenticationException.class, () -> reg.getAuthService().login("aarav", "student123"));
+            reg.getAuthService().login("admin", "first-launch-test-only");
+            assertEquals(1, reg.getAdminService().listUsers().size());
+            assertThrows(IllegalStateException.class, () -> reg.getAdminService().resetAndReseedDemo());
+        } finally {
+            reg.shutdown();
+        }
+    }
+
+    @Test
+    void restrictsBackgroundWorkToOwner(@TempDir Path dir) throws Exception {
+        var reg = bootstrapTemp(dir);
+        try {
+            var auth = reg.getAuthService();
+            var tasks = reg.getBackgroundTaskManager();
+            assertThrows(AuthenticationException.class, () -> auth.login("admin' OR '1'='1", "admin123"));
+            var login = auth.login("aarav", "student123");
+            long other = login.user().getId() + 1;
+            assertAll(
+                () -> assertThrows(UnauthorizedRoleException.class, () -> tasks.backupDatabaseAsync(null, null)),
+                () -> assertThrows(UnauthorizedRoleException.class,
+                        () -> reg.getBudgetService().evaluateMonthlyBudgetsForUser(other, YearMonth.now())),
+                () -> assertThrows(UnauthorizedRoleException.class,
+                        () -> reg.getCsvStreamHandler().importTransactions(dir.resolve("missing.csv"), other))
+            );
+            new com.ledgerlite.repository.SessionRepository(reg.getConnectionManager()).revokeToken(login.token());
+            assertThrows(UnauthorizedRoleException.class, () -> reg.getLedgerService().filterTransactions(null));
+            assertFalse(reg.getSessionManager().isAuthenticated());
+        } finally {
+            reg.shutdown();
+        }
+    }
+
+    @Test
+    void productionUpgradesLegacyDemoOnce(@TempDir Path dir) throws Exception {
+        bootstrapTemp(dir).shutdown();
+        var env = Map.of("LEDGERLITE_ENV", "production", "LEDGERLITE_HOME", dir.toString());
+        var prod = AppConfig.loadAndValidate(Map.of(), env, new Properties());
+        assertThrows(IllegalStateException.class, () -> ServiceRegistry.bootstrap(prod));
+        ServiceRegistry.bootstrap(AppConfig.loadAndValidate(
+                Map.of("LEDGERLITE_ADMIN_PASSWORD", "migration-test-only"), env, new Properties())).shutdown();
+        var reg = ServiceRegistry.bootstrap(prod);
+        try {
+            var auth = reg.getAuthService();
+            assertThrows(AuthenticationException.class, () -> auth.login("admin", "admin123"));
+            assertThrows(AuthenticationException.class, () -> auth.login("aarav", "student123"));
+            auth.login("admin", "migration-test-only");
+            auth.logout();
+            for (int i = 0; i < 8; i++) {
+                assertThrows(AuthenticationException.class, () -> auth.login("unknown", "bad"));
+            }
+            assertTrue(assertThrows(AuthenticationException.class,
+                    () -> auth.login("unknown", "bad")).getMessage().contains("Too many"));
+        } finally {
+            reg.shutdown();
+        }
+    }
 }

@@ -140,6 +140,13 @@ public final class Dialogs {
             if (doc.isPresent()) {
                 title = doc.get().title();
                 text = stripMarkdown(doc.get().bodyMarkdown());
+                if ("privacy".equals(slug)) {
+                    text = text.replace("No data is sent to any external server, analytics service, or third party. ", "")
+                            + "\n\nApproval disables the account. Records, backups and exported files remain on disk."
+                            + (com.ledgerlite.config.ErrorMonitor.enabled()
+                            ? "\nError reporting is enabled. Sentry receives the exception class and connection metadata, including IP address."
+                            : "\nRemote error reporting is off.");
+                }
             } else {
                 title = "Not found";
                 text = "This page does not exist.";

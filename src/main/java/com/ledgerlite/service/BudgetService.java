@@ -88,6 +88,7 @@ public class BudgetService {
      */
     public HashMap<ExpenseCategory, BudgetStatus> evaluateMonthlyBudgetsForUser(long userId, YearMonth month)
             throws DatabaseOperationException {
+        sessionManager.requireOwnership(userId);
         int warningPct = settingsRepository.getIntOrDefault("warning_threshold_pct", DEFAULT_WARNING_THRESHOLD_PCT);
         List<Budget> budgets = budgetRepository.findByUserAndMonth(userId, month);
         List<Transaction> monthTxs = transactionRepository.findByUserAndMonth(userId, month);
@@ -125,6 +126,7 @@ public class BudgetService {
      */
     public void checkBudgetImpact(Transaction tx, Long excludeTxId)
             throws BudgetExceededException, DatabaseOperationException {
+        sessionManager.requireOwnership(tx.getUserId());
         if (tx.signedAmountPaise() >= 0L) {
             return; // Income does not consume a spending budget
         }

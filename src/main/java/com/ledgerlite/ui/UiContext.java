@@ -92,6 +92,7 @@ public final class UiContext {
             });
             return "Your session ended. Please sign in again.";
         }
+        com.ledgerlite.config.ErrorMonitor.capture(t);
         String msg = t.getMessage();
         return (msg == null || msg.isBlank()) ? "Something went wrong. Please try again." : msg;
     }

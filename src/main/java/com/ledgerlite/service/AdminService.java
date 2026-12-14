@@ -73,11 +73,14 @@ public class AdminService {
     ) throws AuthenticationException, DatabaseOperationException {
         User admin = sessionManager.requireRole(UserRole.ADMIN);
         String normalized = PasswordHasher.normalizeUsername(rawUsername);
-        if (normalized.length() < 3 || normalized.length() > 32) {
+        if (!AuthService.VALID_USERNAME.matcher(normalized).matches()) {
             throw new AuthenticationException("Username must be 3–32 characters.");
         }
-        if (rawPassword == null || rawPassword.length() < 6) {
-            throw new AuthenticationException("Password must be at least 6 characters.");
+        if (fullName == null || fullName.trim().length() < 2 || fullName.trim().length() > 80) {
+            throw new AuthenticationException("Full name must be between 2 and 80 characters.");
+        }
+        if (rawPassword == null || rawPassword.length() < 6 || rawPassword.length() > 128) {
+            throw new AuthenticationException("Password must be between 6 and 128 characters.");
         }
         if (userRepository.findByUsername(normalized).isPresent()) {
             throw new AuthenticationException("Username '" + normalized + "' already exists.");
@@ -164,11 +167,7 @@ public class AdminService {
         if (!"COMPLETED".equals(status) && !"DISMISSED".equals(status)) {
             throw new IllegalArgumentException("Resolution status must be COMPLETED or DISMISSED.");
         }
-        boolean resolved = deletionRequestRepository.resolve(requestId, status);
-        if (resolved && "COMPLETED".equals(status)) {
-            userRepository.deleteById(targetUserId);
-            sessionRepository.revokeAllForUser(targetUserId);
-        }
+        boolean resolved = deletionRequestRepository.resolve(requestId, targetUserId, status);
         if (resolved) {
             auditLogRepository.append(admin.getId(), "ADMIN_RESOLVE_DELETION", "DATA_DELETION_REQUEST",
                     String.valueOf(requestId), "Marked request " + status + " for user " + targetUserId);

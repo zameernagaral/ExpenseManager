@@ -90,6 +90,9 @@ public class LedgerService {
                 .orElseThrow(() -> new InvalidTransactionException("id", "Transaction not found."));
         sessionManager.requireOwnership(existing.getUserId());
 
+        if (tx.getUpdatedAt() == null || !tx.getUpdatedAt().equals(existing.getUpdatedAt())) {
+            throw new InvalidTransactionException("id", "Transaction changed. Reload before editing.");
+        }
         tx.setUserId(student.getId());
         tx.validate();
 

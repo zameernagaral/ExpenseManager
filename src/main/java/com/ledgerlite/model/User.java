@@ -16,7 +16,7 @@ public class User implements Identifiable<Long> {
     private String fullName;
     private String passwordHash;
     private String passwordSalt;
-    private UserRole role;
+    private final UserRole role;
     private long monthlyAllowancePaise;
     private boolean active;
     private Instant consentAcceptedAt;
@@ -55,6 +55,7 @@ public class User implements Identifiable<Long> {
     }
 
     public void setId(Long id) {
+        if (this.id != null) throw new IllegalStateException("User ID is already assigned.");
         this.id = id;
     }
 
@@ -92,10 +93,6 @@ public class User implements Identifiable<Long> {
 
     public UserRole getRole() {
         return role;
-    }
-
-    public void setRole(UserRole role) {
-        this.role = role;
     }
 
     public long getMonthlyAllowancePaise() {

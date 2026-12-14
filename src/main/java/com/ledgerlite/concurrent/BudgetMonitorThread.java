@@ -66,6 +66,7 @@ public class BudgetMonitorThread extends Thread {
                     break;
                 }
             } catch (Exception e) {
+                com.ledgerlite.config.ErrorMonitor.capture(e);
                 LOGGER.log(Level.WARNING, "BudgetMonitorThread evaluation error", e);
             }
         }

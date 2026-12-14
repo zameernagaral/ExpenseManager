@@ -172,7 +172,8 @@ public class TransactionRepository implements GenericRepository<Transaction, Lon
             params.add("%" + keyword.trim().toLowerCase() + "%");
         }
         if (cursorId != null && cursorId > 0L) {
-            sql.append(" AND id < ?");
+            sql.append(" AND (tx_date, id) < (SELECT tx_date, id FROM transactions WHERE user_id = ? AND id = ?)");
+            params.add(userId);
             params.add(cursorId);
         }
         sql.append(" ORDER BY tx_date DESC, id DESC");
@@ -270,7 +271,7 @@ public class TransactionRepository implements GenericRepository<Transaction, Lon
                 UPDATE transactions
                 SET type = ?, category = ?, payment_mode = ?, amount_paise = ?,
                     note = ?, tx_date = ?, recurrence_days = ?, updated_at = ?
-                WHERE id = ? AND user_id = ? AND deleted_at IS NULL
+                WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND updated_at = ?
                 """;
         try (Connection conn = connectionManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -284,6 +285,7 @@ public class TransactionRepository implements GenericRepository<Transaction, Lon
             ps.setString(8, now.toString());
             ps.setLong(9, tx.getId());
             ps.setLong(10, tx.getUserId());
+            ps.setString(11, tx.getUpdatedAt().toString());
             boolean updated = ps.executeUpdate() > 0;
             if (updated) {
                 tx.setUpdatedAt(now);

@@ -1,6 +1,7 @@
 package com.ledgerlite;
 
 import com.ledgerlite.config.AppConfig;
+import com.ledgerlite.config.ErrorMonitor;
 import com.ledgerlite.config.ServiceRegistry;
 import com.ledgerlite.exception.DatabaseOperationException;
 import com.ledgerlite.ui.AppShell;
@@ -33,6 +34,15 @@ public class MainApp extends Application {
     public void start(Stage stage) {
         AppConfig config = AppConfig.loadAndValidate();
         config.configureLogging();
+        ErrorMonitor.configure(config.sentryDsn());
+        if (ErrorMonitor.enabled()) {
+            Thread fx = Thread.currentThread();
+            var previous = fx.getUncaughtExceptionHandler();
+            fx.setUncaughtExceptionHandler((thread, failure) -> {
+                ErrorMonitor.capture(failure);
+                previous.uncaughtException(thread, failure);
+            });
+        }
         try {
             this.services = ServiceRegistry.bootstrap(config);
             List<String> bootArgs = getParameters() != null ? getParameters().getRaw() : List.of();
@@ -42,6 +52,7 @@ public class MainApp extends Application {
                 services.getDatabaseInitializer().seedIfEmpty();
             }
         } catch (DatabaseOperationException e) {
+            ErrorMonitor.capture(e);
             throw new IllegalStateException("Failed to initialize SQLite database at " + config.getDbPath(), e);
         }
         FontRegistry.loadAll();

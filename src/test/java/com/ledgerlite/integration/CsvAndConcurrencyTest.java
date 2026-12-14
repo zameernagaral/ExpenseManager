@@ -89,6 +89,12 @@ class CsvAndConcurrencyTest {
             assertThrows(DatabaseOperationException.class,
                     () -> reg.getCsvStreamHandler().importTransactions(badCsv, userId));
 
+            // Force a second-row FK failure after SQLite has actually inserted the first row.
+            var repo = new com.ledgerlite.repository.TransactionRepository(reg.getConnectionManager());
+            var valid = new Expense(userId, ExpenseCategory.FOOD, PaymentMode.UPI, 100, "Lunch", LocalDate.now());
+            var orphan = new Expense(99999L, ExpenseCategory.FOOD, PaymentMode.UPI, 100, "Dinner", LocalDate.now());
+            assertThrows(DatabaseOperationException.class, () -> repo.saveAllAtomic(List.of(valid, orphan)));
+
             // Row count must be unchanged (zero partial writes)
             assertEquals(countAfterValidImport, reg.getLedgerService().filterTransactions(null).size());
         } finally {
@@ -100,6 +106,9 @@ class CsvAndConcurrencyTest {
     void backupWorkerEnforcesRollingFiveBackupRetentionAndBudgetMonitorRuns(@TempDir Path tempDir) throws Exception {
         ServiceRegistry reg = bootstrapTemp(tempDir);
         try {
+            assertThrows(com.ledgerlite.exception.UnauthorizedRoleException.class,
+                    () -> reg.getBackgroundTaskManager().backupDatabaseAsync(null, null));
+            reg.getAuthService().login("admin", "admin123");
             // Trigger 7 backups sequentially (with tiny pause for unique millisecond filenames)
             for (int i = 0; i < 7; i++) {
                 AtomicReference<Path> created = new AtomicReference<>();
@@ -120,6 +129,7 @@ class CsvAndConcurrencyTest {
             // Verify BudgetMonitorThread notifies listener when student adds a transaction
             CountDownLatch latch = new CountDownLatch(1);
             AtomicReference<HashMap<ExpenseCategory, BudgetService.BudgetStatus>> callbackResult = new AtomicReference<>();
+            reg.getAuthService().logout();
             reg.getBackgroundTaskManager().getBudgetMonitorThread().setOnEvaluated(map -> {
                 callbackResult.set(map);
                 latch.countDown();
@@ -133,6 +143,65 @@ class CsvAndConcurrencyTest {
             assertTrue(latch.await(5, TimeUnit.SECONDS), "BudgetMonitorThread should evaluate on ledger mutation");
             assertNotNull(callbackResult.get());
             assertTrue(callbackResult.get().containsKey(ExpenseCategory.TRANSPORT));
+        } finally {
+            reg.shutdown();
+        }
+    }
+
+    @Test
+    void validatesCsvBeforeWritingAndGuardsSpreadsheetCells(@TempDir Path dir) throws Exception {
+        var reg = bootstrapTemp(dir);
+        try {
+            long id = reg.getAuthService().login("aarav", "student123").user().getId();
+            Path csv = dir.resolve("input.csv");
+            var handler = reg.getCsvStreamHandler();
+            for (String bad : List.of("binary" + (char) 0, "x".repeat(5 * 1024 * 1024 + 1),
+                    ",2025-01-01,EXPENSE,FOOD,UPI,1e9999999,,note",
+                    ",2025-01-01,EXPENSE,FOOD,UPI,10,,\"open")) {
+                Files.writeString(csv, bad);
+                assertThrows(DatabaseOperationException.class, () -> handler.importTransactions(csv, id));
+            }
+            var tx = new Expense(id, ExpenseCategory.FOOD, PaymentMode.UPI, 100, "=1+1", LocalDate.now());
+            handler.exportTransactions(csv, List.of(tx));
+            assertTrue(Files.readString(csv).contains("'=1+1"));
+            tx.setUserId(id + 1);
+            assertThrows(com.ledgerlite.exception.UnauthorizedRoleException.class,
+                    () -> handler.exportTransactions(csv, List.of(tx)));
+        } finally {
+            reg.shutdown();
+        }
+    }
+
+    @Test
+    void concurrentWritesPreserveRowsAndRejectStaleEdits(@TempDir Path dir) throws Exception {
+        var reg = bootstrapTemp(dir);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            long userId = reg.getAuthService().login("aarav", "student123").user().getId();
+            var ledger = reg.getLedgerService();
+            int initial = ledger.filterTransactions(null).size();
+            var writes = new java.util.ArrayList<java.util.concurrent.Future<Transaction>>();
+            for (int i = 0; i < 24; i++) {
+                writes.add(pool.submit(() -> ledger.addTransaction(new Expense(userId + 1,
+                        ExpenseCategory.FOOD, PaymentMode.UPI, 100, "Lunch", LocalDate.now()), true)));
+            }
+            for (var write : writes) assertEquals(userId, write.get(10, TimeUnit.SECONDS).getUserId());
+            assertEquals(initial + 24, ledger.filterTransactions(null).size());
+            var first = ledger.filterTransactions(null).getFirst();
+            var stale = ledger.filterTransactions(null).getFirst();
+            first.setNote("Updated");
+            ledger.updateTransaction(first, true);
+            assertThrows(com.ledgerlite.exception.InvalidTransactionException.class,
+                    () -> ledger.updateTransaction(stale, true));
+            Long cursor = null;
+            var ids = new java.util.HashSet<Long>();
+            for (;;) {
+                var page = ledger.filterTransactions(new com.ledgerlite.service.LedgerService.TransactionFilter(
+                        null, null, null, null, null, cursor, 5));
+                if (page.isEmpty()) break;
+                for (var tx : page) assertTrue(ids.add(tx.getId()));
+                cursor = page.getLast().getId();
+            }
+            assertEquals(initial + 24, ids.size());
         } finally {
             reg.shutdown();
         }

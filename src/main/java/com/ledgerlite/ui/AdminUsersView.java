@@ -149,7 +149,7 @@ public class AdminUsersView extends VBox {
         complete.setId("fulfil-request-" + r.id());
         complete.setOnAction(e -> {
             if (!Dialogs.confirm(ctx, "Delete " + r.username() + "?",
-                    "This permanently removes the student's account and all their data.", "Delete", true)) {
+                    "This disables sign-in and revokes sessions. Ledger records and backups remain on disk.", "Delete", true)) {
                 return;
             }
             resolve(r, "COMPLETED");
@@ -165,7 +165,11 @@ public class AdminUsersView extends VBox {
 
     private void resolve(DataDeletionRequest r, String outcome) {
         try {
-            ctx.services().getAdminService().resolveDataDeletionRequest(r.id(), r.userId(), outcome);
+            if (!ctx.services().getAdminService().resolveDataDeletionRequest(r.id(), r.userId(), outcome)) {
+                AdminUi.say(status, "This request is no longer available.", true);
+                reload();
+                return;
+            }
             AdminUi.say(status, "Request for " + r.username() + " marked " + outcome.toLowerCase() + ".", false);
             reload();
         } catch (Exception ex) {

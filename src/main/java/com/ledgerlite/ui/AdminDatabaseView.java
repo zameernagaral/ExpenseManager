@@ -48,6 +48,8 @@ public class AdminDatabaseView extends VBox {
         });
 
         SignatureButton reseed = SignatureButton.danger("Reset and reseed demo data");
+        reseed.setVisible(ctx.config().isDevelopment());
+        reseed.setManaged(reseed.isVisible());
         reseed.setId("reseed-button");
         reseed.setOnAction(e -> {
             if (!Dialogs.confirm(ctx, "Reset all data?",

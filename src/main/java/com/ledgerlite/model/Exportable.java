@@ -23,6 +23,11 @@ public interface Exportable {
         if (raw == null) {
             return "";
         }
+        // Spreadsheet programs may evaluate even quoted cells as formulas.
+        String trimmed = raw.stripLeading();
+        if (!trimmed.isEmpty() && "=+-@".indexOf(trimmed.charAt(0)) >= 0) {
+            raw = "'" + raw;
+        }
         boolean needsQuotes = raw.contains(",") || raw.contains("\"")
                 || raw.contains("\n") || raw.contains("\r");
         if (!needsQuotes) {

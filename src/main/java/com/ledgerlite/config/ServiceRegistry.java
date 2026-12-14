@@ -43,7 +43,7 @@ public final class ServiceRegistry {
     private ServiceRegistry(AppConfig config) throws DatabaseOperationException {
         this.config = config;
         this.connectionManager = new DatabaseConnectionManager(config.getDbPath());
-        this.databaseInitializer = new DatabaseInitializer(connectionManager);
+        this.databaseInitializer = new DatabaseInitializer(connectionManager, config.isProduction(), config.adminPassword());
         this.databaseInitializer.initializeAndSeed();
 
         UserRepository userRepo = new UserRepository(connectionManager);
@@ -55,7 +55,7 @@ public final class ServiceRegistry {
         AuditLogRepository auditRepo = new AuditLogRepository(connectionManager);
         DataDeletionRequestRepository deletionRepo = new DataDeletionRequestRepository(connectionManager);
 
-        this.sessionManager = new SessionManager();
+        this.sessionManager = new SessionManager(sessionRepo);
         this.authService = new AuthService(userRepo, sessionRepo, auditRepo, deletionRepo, sessionManager);
         this.budgetService = new BudgetService(budgetRepo, txRepo, settingsRepo, sessionManager);
         this.ledgerService = new LedgerService(txRepo, budgetService, sessionManager);
@@ -65,9 +65,9 @@ public final class ServiceRegistry {
                 deletionRepo, connectionManager, databaseInitializer, sessionManager
         );
         this.siteContentService = new SiteContentService(settingsRepo, legalRepo, connectionManager);
-        this.csvStreamHandler = new CsvStreamHandler(txRepo);
+        this.csvStreamHandler = new CsvStreamHandler(txRepo, sessionManager);
         this.backgroundTaskManager = new BackgroundTaskManager(
-                budgetService, csvStreamHandler, connectionManager, config.getBackupDir()
+                budgetService, csvStreamHandler, connectionManager, config.getBackupDir(), sessionManager
         );
 
         this.ledgerService.setOnLedgerMutated(

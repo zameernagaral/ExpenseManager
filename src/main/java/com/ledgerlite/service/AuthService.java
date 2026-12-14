@@ -25,8 +25,9 @@ public class AuthService {
 
     private static final Duration SESSION_TTL = Duration.ofHours(12);
     // Safe non-backtracking regex (no ReDoS): 3–32 ASCII alphanumeric/underscore/dot
-    private static final Pattern VALID_USERNAME = Pattern.compile("^[a-z0-9][a-z0-9._-]{2,31}$");
+    static final Pattern VALID_USERNAME = Pattern.compile("^[a-z0-9][a-z0-9._-]{2,31}$");
 
+    private final java.util.Deque<Long> failedLogins = new java.util.ArrayDeque<>();
     private final UserRepository userRepository;
     private final SessionRepository sessionRepository;
     private final AuditLogRepository auditLogRepository;
@@ -50,13 +51,21 @@ public class AuthService {
     public record AuthResult(User user, String token, SceneRouter.Route targetRoute) {
     }
 
-    public AuthResult login(String rawUsername, String rawPassword)
+    public synchronized AuthResult login(String rawUsername, String rawPassword)
             throws AuthenticationException, DatabaseOperationException {
         String normalized = PasswordHasher.normalizeUsername(rawUsername);
         if (normalized.isEmpty() || rawPassword == null || rawPassword.isEmpty()) {
             throw new AuthenticationException("Username and password are required.");
         }
 
+        long now = System.nanoTime();
+        while (!failedLogins.isEmpty() && now - failedLogins.peekFirst() >= Duration.ofMinutes(1).toNanos()) {
+            failedLogins.removeFirst();
+        }
+        if (failedLogins.size() >= 10) {
+            throw new AuthenticationException("Too many sign-in attempts. Try again in a minute.");
+        }
+        failedLogins.addLast(now);
         Optional<User> maybeUser = userRepository.findByUsername(normalized);
         if (maybeUser.isEmpty()) {
             auditLogRepository.append(null, "LOGIN_FAILED", "USER", normalized, "Unknown username");
@@ -77,12 +86,13 @@ public class AuthService {
             throw new AuthenticationException("Invalid username or password.");
         }
 
+        failedLogins.removeLast();
         String token = PasswordHasher.generateOpaqueToken();
         sessionRepository.create(user.getId(), token, Instant.now().plus(SESSION_TTL));
-        sessionManager.establish(user, token);
         auditLogRepository.append(user.getId(), "LOGIN_SUCCESS", "SESSION",
                 String.valueOf(user.getId()), "Authenticated as " + user.getRole());
 
+        sessionManager.establish(user, token);
         SceneRouter.Route target = resolveLandingRoute(user.getRole());
         return new AuthResult(user, token, target);
     }
@@ -153,6 +163,7 @@ public class AuthService {
     public void logout() throws DatabaseOperationException {
         Optional<User> current = sessionManager.getCurrentUser();
         Optional<String> token = sessionManager.getCurrentToken();
+        sessionManager.clear();
         if (token.isPresent()) {
             sessionRepository.revokeToken(token.get());
         }
@@ -160,7 +171,6 @@ public class AuthService {
             auditLogRepository.append(current.get().getId(), "LOGOUT", "SESSION",
                     String.valueOf(current.get().getId()), "User signed out");
         }
-        sessionManager.clear();
     }
 
     public DataDeletionRequest requestDataDeletion(String reason) throws DatabaseOperationException {

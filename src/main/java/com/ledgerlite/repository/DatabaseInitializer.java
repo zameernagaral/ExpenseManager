@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
 
@@ -31,7 +32,16 @@ public final class DatabaseInitializer {
 
     private final DatabaseConnectionManager connectionManager;
 
+    private final boolean production;
+    private final String adminPassword;
+
     public DatabaseInitializer(DatabaseConnectionManager connectionManager) {
+        this(connectionManager, false, "");
+    }
+
+    public DatabaseInitializer(DatabaseConnectionManager connectionManager, boolean production, String adminPassword) {
+        this.production = production;
+        this.adminPassword = adminPassword;
         this.connectionManager = connectionManager;
     }
 
@@ -69,6 +79,11 @@ public final class DatabaseInitializer {
                         ps.setString(3, Instant.now().toString());
                         ps.executeUpdate();
                     }
+                }
+                try (Statement st = conn.createStatement()) {
+                    st.execute("CREATE INDEX IF NOT EXISTS idx_settings_editor ON app_settings(updated_by)");
+                    st.execute("CREATE INDEX IF NOT EXISTS idx_legal_editor ON legal_documents(updated_by)");
+                    st.execute("CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs(actor_user_id)");
                 }
                 conn.commit();
             } catch (SQLException e) {
@@ -254,12 +269,16 @@ public final class DatabaseInitializer {
             conn.setAutoCommit(false);
             try {
                 if (countUsers(conn) > 0) {
+                    if (production) secureLegacyAccounts(conn);
                     conn.commit();
                     return;
                 }
+                if (production && adminPassword.length() < 16) {
+                    throw new IllegalStateException("Set LEDGERLITE_ADMIN_PASSWORD (16+ characters) for first production launch.");
+                }
                 seedAll(conn, null);
                 conn.commit();
-                LOGGER.info("Seeded initial LedgerLite database (demo student, admin, 18 transactions, 7 budgets, settings, legal docs).");
+                LOGGER.info("Initialized LedgerLite database.");
             } catch (SQLException e) {
                 conn.rollback();
                 throw e;
@@ -273,6 +292,7 @@ public final class DatabaseInitializer {
      * Admin 1-click Reset & Reseed Viva Demo Data inside a single ACID transaction.
      */
     public void resetAndReseedDemo(Long triggeringAdminId) throws DatabaseOperationException {
+        if (production) throw new IllegalStateException("Demo reset is disabled in production.");
         try (Connection conn = connectionManager.getConnection()) {
             conn.setAutoCommit(false);
             try {
@@ -305,15 +325,56 @@ public final class DatabaseInitializer {
         }
     }
 
+    // Older releases seeded development credentials even in production.
+    private void secureLegacyAccounts(Connection conn) throws SQLException {
+        // Both demo users were created at exactly the same instant. Ignore later registrations.
+        for (String name : List.of("admin", "aarav")) {
+            try (PreparedStatement account = conn.prepareStatement(
+                    """
+                    SELECT id, password_hash, password_salt FROM users
+                    WHERE username = ? AND deleted_at IS NULL
+                      AND created_at = (SELECT created_at FROM users WHERE username = 'admin' AND role = 'ADMIN')
+                    """)) {
+                account.setString(1, name);
+                long id;
+                boolean admin = name.equals("admin");
+                try (ResultSet rs = account.executeQuery()) {
+                    if (!rs.next() || !PasswordHasher.verifyPassword(admin ? "admin123" : "student123",
+                            rs.getString(2), rs.getString(3))) continue;
+                    id = rs.getLong(1);
+                }
+                if (admin && adminPassword.length() < 16) {
+                    throw new IllegalStateException("Set LEDGERLITE_ADMIN_PASSWORD (16+ characters) to replace the demo password.");
+                }
+                var hash = PasswordHasher.hashPassword(admin ? adminPassword : PasswordHasher.generateOpaqueToken());
+                try (PreparedStatement update = conn.prepareStatement(
+                        "UPDATE users SET password_hash = ?, password_salt = ?, is_active = is_active AND ? WHERE id = ?");
+                     PreparedStatement revoke = conn.prepareStatement(
+                        "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL")) {
+                    update.setString(1, hash.hashBase64());
+                    update.setString(2, hash.saltBase64());
+                    update.setBoolean(3, admin);
+                    update.setLong(4, id);
+                    update.executeUpdate();
+                    revoke.setString(1, Instant.now().toString());
+                    revoke.setLong(2, id);
+                    revoke.executeUpdate();
+                }
+            }
+        }
+    }
+
     private void seedAll(Connection conn, Long reseededByOldId) throws SQLException {
         Instant now = Instant.now();
-        long adminId = insertUser(conn, "admin", "System Administrator", "admin123", UserRole.ADMIN, 0L, now);
-        long aaravId = insertUser(conn, "aarav", "Aarav Sharma", "student123", UserRole.STUDENT, 1_200_000L, now);
+        long adminId = insertUser(conn, "admin", "System Administrator", production ? adminPassword : "admin123", UserRole.ADMIN, 0L, now);
 
         seedAppSettings(conn, adminId, now);
         seedLegalDocuments(conn, adminId, now);
-        seedDemoTransactions(conn, aaravId, now);
-        seedDemoBudgets(conn, aaravId, now);
+        if (!production) {
+            long aaravId = insertUser(conn, "aarav", "Aarav Sharma", "student123", UserRole.STUDENT, 1_200_000L, now);
+            seedDemoTransactions(conn, aaravId, now);
+            seedDemoBudgets(conn, aaravId, now);
+        }
 
         try (PreparedStatement ps = conn.prepareStatement("""
                 INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, details, created_at)
@@ -323,7 +384,7 @@ public final class DatabaseInitializer {
             ps.setString(2, reseededByOldId == null ? "DB_SEEDED" : "DEMO_RESET_RESEEDED");
             ps.setString(3, "SYSTEM");
             ps.setString(4, "v1");
-            ps.setString(5, "Seeded demo accounts (aarav, admin), 18 transactions, 7 budgets, settings, and legal docs.");
+            ps.setString(5, production ? "Initialized admin and content." : "Seeded demo accounts (aarav, admin), 18 transactions, 7 budgets, settings, and legal docs.");
             ps.setString(6, now.toString());
             ps.executeUpdate();
         }
@@ -393,11 +454,11 @@ public final class DatabaseInitializer {
                 {
                         "privacy",
                         "Privacy & Local-Storage Notice",
-                        "LedgerLite runs completely offline on your computer. Your account details, transactions, budgets, "
-                                + "and CSV exports are stored locally in `~/.ledgerlite/ledgerlite.db` and `~/.ledgerlite/backups/`. "
-                                + "No data is sent to any external server, analytics service, or third party. Passwords are stored "
-                                + "using salted PBKDF2-HMAC-SHA256 hashing. You may request account and data deletion at any time "
-                                + "from Account and privacy on your Overview page, or delete the `~/.ledgerlite` folder directly."
+                        "LedgerLite works offline. Account details, transactions and budgets stay on this computer. "
+                                + "CSV files are saved where you choose. "
+                                + "Passwords are stored "
+                                + "using salted PBKDF2-HMAC-SHA256 hashing. You may request account deactivation at any time "
+                                + "from Account and privacy on your Overview page."
                 },
                 {
                         "terms",
