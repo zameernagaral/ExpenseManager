@@ -106,5 +106,24 @@ public final class BackgroundTaskManager {
 
     public void shutdown() {
         budgetMonitorThread.shutdown();
+        if (Thread.currentThread() == budgetMonitorThread) {
+            return;
+        }
+
+        // Wait for in-flight SQLite reads to close before callers clean up storage.
+        boolean interrupted = false;
+        try {
+            while (budgetMonitorThread.isAlive()) {
+                try {
+                    budgetMonitorThread.join();
+                } catch (InterruptedException e) {
+                    interrupted = true;
+                }
+            }
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 }
