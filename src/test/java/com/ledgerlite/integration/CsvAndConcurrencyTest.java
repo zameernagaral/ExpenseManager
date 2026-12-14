@@ -173,6 +173,42 @@ class CsvAndConcurrencyTest {
     }
 
     @Test
+    void shutdownWaitsForBudgetMonitor(@TempDir Path dir) throws Exception {
+        var reg = bootstrapTemp(dir);
+        var monitor = reg.getBackgroundTaskManager().getBudgetMonitorThread();
+        var evaluationStarted = new CountDownLatch(1);
+        var shutdownRequested = new CountDownLatch(1);
+        var finishEvaluation = new java.util.concurrent.CompletableFuture<Void>();
+        try (var executor = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            long userId = reg.getAuthService().login("aarav", "student123").user().getId();
+            monitor.setOnEvaluated(statuses -> {
+                evaluationStarted.countDown();
+                try {
+                    new CountDownLatch(1).await();
+                } catch (InterruptedException ignored) {
+                    shutdownRequested.countDown();
+                    finishEvaluation.join();
+                }
+            });
+            monitor.requestEvaluation(userId, java.time.YearMonth.now());
+            try {
+                assertTrue(evaluationStarted.await(5, TimeUnit.SECONDS));
+                var shutdown = executor.submit(reg::shutdown);
+                assertTrue(shutdownRequested.await(5, TimeUnit.SECONDS));
+                assertThrows(java.util.concurrent.TimeoutException.class,
+                        () -> shutdown.get(100, TimeUnit.MILLISECONDS));
+                finishEvaluation.complete(null);
+                shutdown.get(5, TimeUnit.SECONDS);
+                assertFalse(monitor.isAlive());
+            } finally {
+                finishEvaluation.complete(null);
+            }
+        } finally {
+            reg.shutdown();
+        }
+    }
+
+    @Test
     void concurrentWritesPreserveRowsAndRejectStaleEdits(@TempDir Path dir) throws Exception {
         var reg = bootstrapTemp(dir);
         try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
