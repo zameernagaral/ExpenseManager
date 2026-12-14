@@ -1,6 +1,18 @@
 # Release LedgerLite
 
-LedgerLite ships as a JavaFX desktop application with embedded SQLite. Run it with JDK 21 and Maven on macOS, Windows or Linux. The tagged source is the release artifact for this procedure.
+LedgerLite is a JavaFX desktop app with embedded SQLite. The source release runs with JDK 21 and Maven on macOS, Windows or Linux. DMG and EXE installers bundle their own Java runtime.
+
+## Build downloadable installers
+
+1. On GitHub, open **Actions → Desktop installers → Run workflow** and select the branch containing the packaging changes.
+2. When all three jobs pass, download and unzip the **Artifacts** for macOS Apple Silicon, macOS Intel and Windows x64. Each artifact contains the installer.
+3. Smoke-test the installers on their target platforms. Use a new release tag on the same commit as the successful build and attach the DMG and EXE files under **Assets**.
+
+On macOS, open the DMG, drag LedgerLite into Applications and open it from there. On Windows, run the EXE and launch LedgerLite from the Start menu. The installers lack distribution signing and macOS notarization, so the OS may warn or block the download. Signing and notarization are separate release steps.
+
+Installed copies default to production and store data under `~/.ledgerlite-production` in the user's home directory. On a fresh database, choose an admin password of at least 16 characters in the setup dialog, then sign in as `admin`. Existing production databases use their existing password.
+
+To build locally, run `bash scripts/package-desktop.sh dmg macOS-Apple-Silicon` on Apple Silicon or `bash scripts/package-desktop.sh exe Windows-x64` from Git Bash on Windows with WiX 3 on PATH. Use JDK 21 and Maven. Find the package under `target/installers/`.
 
 ## Production readiness
 

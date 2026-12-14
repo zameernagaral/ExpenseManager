@@ -8,7 +8,11 @@ LedgerLite is a JavaFX expense tracker for students managing a monthly allowance
 
 Java 21, JavaFX 21, SQLite via JDBC, Maven and JUnit 5. Ledger and account data stay on the computer running the app.
 
-## Run locally
+## Install on Mac or Windows
+
+When installer assets are available on [GitHub Releases](https://github.com/zameernagaral/ExpenseManager/releases), choose the DMG for your Mac (Apple Silicon or Intel) or the EXE for Windows x64. The installer includes Java. On a fresh install, LedgerLite asks you to choose an admin password.
+
+## Run from source
 
 Install JDK 21 and Maven, then run from the repository root.
 

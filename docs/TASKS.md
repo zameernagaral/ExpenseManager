@@ -9,4 +9,4 @@
 - [ ] **Step 7 — `/feature`**: `[SKIPPED - All 5 core slices are covered in Steps 4–6 for the v1 academic viva scope; run only if an extra slice is added later.]`
 - [x] **Step 8 — `/critique`**: Single-pass Swiss ledger visual polish on `monochrome-ledger.css`, chart legibility, keyboard focus rings, human copy audit, and zero-bleed role routing verification.
 - [x] **Step 9 — `/harden`**: Security & edge-case pass (PBKDF2 verification, SQL injection via `PreparedStatement` audit, transaction rollback tests, thread-safety stress test, CSV edge cases, JUnit full suite green) + `VIVA_MAP.md` syllabus cross-reference.
-- [ ] **Step 10 — `/deploy`**: Local desktop distribution guide (`README.md`, `VIVA_MAP.md`, `mvn clean javafx:run` verification on macOS/Windows/Linux, clean first-launch DB seeding check).
+- [x] **Step 10 — `/deploy`**: GitHub desktop source release, CI, local production initialization, and desktop smoke checks. See [DEPLOY.md](DEPLOY.md). Windows launch remains unverified.

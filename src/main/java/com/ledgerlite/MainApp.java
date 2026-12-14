@@ -1,6 +1,7 @@
 package com.ledgerlite;
 
 import com.ledgerlite.config.AppConfig;
+import com.ledgerlite.config.AdminPasswordRequiredException;
 import com.ledgerlite.config.ErrorMonitor;
 import com.ledgerlite.config.ServiceRegistry;
 import com.ledgerlite.exception.DatabaseOperationException;
@@ -11,6 +12,9 @@ import com.ledgerlite.ui.FontRegistry;
 import com.ledgerlite.ui.SceneRouter;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.PasswordField;
 import javafx.stage.Stage;
 
 import java.net.URL;
@@ -44,7 +48,19 @@ public class MainApp extends Application {
             });
         }
         try {
-            this.services = ServiceRegistry.bootstrap(config);
+            try {
+                this.services = ServiceRegistry.bootstrap(config);
+            } catch (AdminPasswordRequiredException e) {
+                if (!Boolean.getBoolean("ledgerlite.installed")) {
+                    throw e;
+                }
+                var password = promptForAdminPassword();
+                if (password.isEmpty()) {
+                    javafx.application.Platform.exit();
+                    return;
+                }
+                this.services = ServiceRegistry.bootstrap(config.withAdminPassword(password.get()));
+            }
             List<String> bootArgs = getParameters() != null ? getParameters().getRaw() : List.of();
             if (bootArgs.contains("--reset")) {
                 services.getDatabaseInitializer().resetAndReseedDemo(null);
@@ -82,6 +98,23 @@ public class MainApp extends Application {
         stage.setMinHeight(MIN_HEIGHT);
         stage.setScene(scene);
         stage.show();
+    }
+
+    private static java.util.Optional<String> promptForAdminPassword() {
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Set up LedgerLite");
+        dialog.setHeaderText("Choose a password for the admin account (16 characters or more).");
+        PasswordField password = new PasswordField();
+        password.setPromptText("Admin password");
+        password.setAccessibleText("Admin password");
+        dialog.getDialogPane().setContent(password);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        dialog.getDialogPane().lookupButton(ButtonType.OK).disableProperty().bind(
+                javafx.beans.binding.Bindings.createBooleanBinding(
+                        () -> password.getText().trim().length() < 16, password.textProperty()));
+        dialog.setResultConverter(button -> button == ButtonType.OK ? password.getText().trim() : null);
+        javafx.application.Platform.runLater(password::requestFocus);
+        return dialog.showAndWait();
     }
 
     @Override

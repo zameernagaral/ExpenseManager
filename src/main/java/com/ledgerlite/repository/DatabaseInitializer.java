@@ -1,5 +1,6 @@
 package com.ledgerlite.repository;
 
+import com.ledgerlite.config.AdminPasswordRequiredException;
 import com.ledgerlite.enums.ExpenseCategory;
 import com.ledgerlite.enums.PaymentMode;
 import com.ledgerlite.enums.TransactionType;
@@ -274,7 +275,7 @@ public final class DatabaseInitializer {
                     return;
                 }
                 if (production && adminPassword.length() < 16) {
-                    throw new IllegalStateException("Set LEDGERLITE_ADMIN_PASSWORD (16+ characters) for first production launch.");
+                    throw new AdminPasswordRequiredException("Set LEDGERLITE_ADMIN_PASSWORD (16+ characters) for first production launch.");
                 }
                 seedAll(conn, null);
                 conn.commit();
@@ -344,7 +345,7 @@ public final class DatabaseInitializer {
                     id = rs.getLong(1);
                 }
                 if (admin && adminPassword.length() < 16) {
-                    throw new IllegalStateException("Set LEDGERLITE_ADMIN_PASSWORD (16+ characters) to replace the demo password.");
+                    throw new AdminPasswordRequiredException("Set LEDGERLITE_ADMIN_PASSWORD (16+ characters) to replace the demo password.");
                 }
                 var hash = PasswordHasher.hashPassword(admin ? adminPassword : PasswordHasher.generateOpaqueToken());
                 try (PreparedStatement update = conn.prepareStatement(

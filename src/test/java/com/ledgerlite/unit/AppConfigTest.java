@@ -14,6 +14,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class AppConfigTest {
 
     @Test
+    void installedAppDefaultsToProduction(@TempDir Path tempDir) {
+        Properties properties = new Properties();
+        properties.setProperty("ledgerlite.installed", "true");
+        properties.setProperty("ledgerlite.home", tempDir.toString());
+
+        AppConfig config = AppConfig.loadAndValidate(Map.of(), Map.of(), properties);
+
+        assertTrue(config.isProduction());
+        assertEquals(tempDir.resolve("ledgerlite.db").toAbsolutePath().normalize(), config.getDbPath());
+    }
+
+    @Test
     void loadsValidConfigAndCreatesWritableDirectories(@TempDir Path tempDir) {
         Map<String, String> env = Map.of(
                 "LEDGERLITE_ENV", "development",

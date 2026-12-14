@@ -65,7 +65,9 @@ public final class AppConfig {
             Map<String, String> env,
             java.util.Properties sysProps
     ) {
-        String environment = resolve("LEDGERLITE_ENV", "ledgerlite.env", "development", dotEnv, env, sysProps)
+        boolean installed = Boolean.parseBoolean(sysProps == null ? null : sysProps.getProperty("ledgerlite.installed"));
+        String defaultEnvironment = installed ? "production" : "development";
+        String environment = resolve("LEDGERLITE_ENV", "ledgerlite.env", defaultEnvironment, dotEnv, env, sysProps)
                 .toLowerCase(Locale.ROOT);
         if (!environment.equals("development") && !environment.equals("production")) {
             throw new IllegalStateException(
@@ -73,7 +75,7 @@ public final class AppConfig {
             );
         }
 
-        String defaultHome = Paths.get(System.getProperty("user.home"), ".ledgerlite").toString();
+        String defaultHome = Paths.get(System.getProperty("user.home"), installed ? ".ledgerlite-production" : ".ledgerlite").toString();
         String rawHome = resolve("LEDGERLITE_HOME", "ledgerlite.home", defaultHome, dotEnv, env, sysProps);
         Path homeDir = expandAndValidatePath("LEDGERLITE_HOME", rawHome);
 
@@ -105,6 +107,10 @@ public final class AppConfig {
         return new AppConfig(environment, homeDir, dbPath, backupDir, logDir, reduceMotion,
                 resolve("LEDGERLITE_ADMIN_PASSWORD", "ledgerlite.admin.password", "", dotEnv, env, sysProps),
                 resolve("SENTRY_DSN", "sentry.dsn", "", dotEnv, env, sysProps));
+    }
+
+    public AppConfig withAdminPassword(String password) {
+        return new AppConfig(environment, homeDir, dbPath, backupDir, logDir, reduceMotion, password, sentryDsn);
     }
 
     public void configureLogging() {

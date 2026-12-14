@@ -1,0 +1,52 @@
+name: Desktop installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: macOS-Apple-Silicon
+            architecture: aarch64
+            type: dmg
+          - runner: macos-15-intel
+            platform: macOS-Intel
+            architecture: x64
+            type: dmg
+          - runner: windows-2022
+            platform: Windows-x64
+            architecture: x64
+            type: exe
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE_TYPE: ${{ matrix.type }}
+      PACKAGE_PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: ${{ matrix.architecture }}
+          cache: maven
+      - name: Build installer
+        run: bash scripts/package-desktop.sh "$PACKAGE_TYPE" "$PACKAGE_PLATFORM"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LedgerLite-${{ matrix.platform }}
+          path: target/installers/*
+          if-no-files-found: error
+          compression-level: 0
