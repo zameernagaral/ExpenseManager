@@ -8,7 +8,26 @@ LedgerLite is a JavaFX desktop app with embedded SQLite. The source release runs
 2. When all three jobs pass, download and unzip the **Artifacts** for macOS Apple Silicon, macOS Intel and Windows x64. Each artifact contains the installer.
 3. Smoke-test the installers on their target platforms. Use a new release tag on the same commit as the successful build and attach the DMG and EXE files under **Assets**.
 
-On macOS, open the DMG, drag LedgerLite into Applications and open it from there. On Windows, run the EXE and launch LedgerLite from the Start menu. The installers lack distribution signing and macOS notarization, so the OS may warn or block the download. Signing and notarization are separate release steps.
+On macOS, open the DMG, drag LedgerLite into Applications and open it from there. On Windows, run the EXE and launch LedgerLite from the Start menu.
+
+## If the installer is blocked
+
+The [v1.0.6 release](https://github.com/zameernagaral/ExpenseManager/releases/tag/v6-app) contains the Windows x64 EXE and separate DMGs for Apple Silicon and Intel Macs. The build does not apply a Windows distribution signature or an Apple Developer ID signature and notarization. SmartScreen can warn that the EXE is unrecognized after download, and Gatekeeper can block the Mac app.
+
+For the college demo, download **Source code (zip)** from the same release and extract it. With JDK 21 and Maven installed, open a terminal in the extracted directory containing `pom.xml` and run:
+
+```sh
+mvn clean javafx:run
+```
+
+The default source-run profile offers **Demo Student** and **Demo Admin**. On a managed machine, use IT-approved tools or present from an approved demo machine.
+
+## Sign future public releases
+
+- **Windows.** Authenticode-sign and timestamp the app executable and the finished installer with a trusted publisher identity. Verify the signature and smoke-test a browser-downloaded copy on a clean Windows machine. A newly signed build can still trigger SmartScreen until it earns reputation. See [Microsoft's SmartScreen distribution guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
+- **macOS.** Sign the app and DMG with Developer ID, submit the DMG to Apple for notarization, and staple the notarization ticket before publishing. Verify and test both architectures on their target platforms. See [Apple's Mac distribution guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution).
+
+## Installed app setup
 
 Installed copies default to production and store data under `~/.ledgerlite-production` in the user's home directory. On a fresh database, choose an admin password of at least 16 characters in the setup dialog, then sign in as `admin`. Existing production databases use their existing password.
 

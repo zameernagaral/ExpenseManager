@@ -12,6 +12,8 @@ Java 21, JavaFX 21, SQLite via JDBC, Maven and JUnit 5. Ledger and account data 
 
 When installer assets are available on [GitHub Releases](https://github.com/zameernagaral/ExpenseManager/releases), choose the DMG for your Mac (Apple Silicon or Intel) or the EXE for Windows x64. The installer includes Java. On a fresh install, LedgerLite asks you to choose an admin password.
 
+The v1.0.6 installers were published without distribution signing or macOS notarization, so Windows SmartScreen or macOS Gatekeeper can block them at launch. If your device blocks the installer, use **Source code (zip)** from the [v1.0.6 release](https://github.com/zameernagaral/ExpenseManager/releases/tag/v6-app) and follow **Run from source** below. On a managed college device, use IT-approved tools or an approved demo machine.
+
 ## Run from source
 
 Install JDK 21 and Maven, then run from the repository root.
